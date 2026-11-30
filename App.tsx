@@ -2,6 +2,7 @@ import GarageScene from './components/canvas/GarageScene'
 import ControlsHint from './components/ui/ControlsHint'
 import EducationModal from './components/ui/EducationModal'
 import JarvisIntro from './components/ui/JarvisIntro'
+import SuitHudModal from './components/ui/SuitHudModal'
 
 export default function App() {
   return (
@@ -9,6 +10,7 @@ export default function App() {
       <GarageScene />
       <ControlsHint />
       <EducationModal />
+      <SuitHudModal />
       <JarvisIntro />
     </main>
   )

@@ -5,6 +5,7 @@ import EducationWall from './EducationWall'
 import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
 import PlayerController from './PlayerController'
 import { clampToRoom, EYE_HEIGHT, ROOM } from './room'
+import SuitBay from './SuitBay'
 
 const START_Z = 3
 
@@ -30,9 +31,9 @@ function Room() {
       <mesh
         position={[0, -0.1, -depth / 2]}
         onClick={(e) => {
-          const { canMove, activeSchool, walkTo } = useGarageStore.getState()
+          const { canMove, activeSchool, activeSuit, walkTo } = useGarageStore.getState()
           // e.delta is how far the pointer travelled: ignore drag-to-look.
-          if (e.delta < 6 && canMove && !activeSchool) walkTo(clampToRoom(e.point.x, e.point.z))
+          if (e.delta < 6 && canMove && !activeSchool && !activeSuit) walkTo(clampToRoom(e.point.x, e.point.z))
         }}
       >
         <boxGeometry args={[width, 0.2, depth]} />
@@ -97,6 +98,7 @@ export default function GarageScene() {
       <ElevatorCab />
       <ElevatorDoors />
       <EducationWall />
+      <SuitBay />
       <PlayerController />
     </Canvas>
   )

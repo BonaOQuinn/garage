@@ -6,6 +6,7 @@ import { useGarageStore } from '../../store/useGarageStore'
 import { DOOR_DELAY_S } from './ElevatorDoors'
 import { FRAME_VIEW } from './EducationWall'
 import { clampToRoom, EYE_HEIGHT } from './room'
+import { suitView } from './SuitBay'
 
 const INSIDE_Z = -2.5
 const WALK_SPEED = 3.5
@@ -41,8 +42,8 @@ export default function PlayerController() {
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
     }
     const pointerMove = (e: PointerEvent) => {
-      const { canMove, activeSchool } = useGarageStore.getState()
-      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool) return
+      const { canMove, activeSchool, activeSuit } = useGarageStore.getState()
+      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool || activeSuit) return
       // Drag the scene: pulling right turns the view left.
       look.current.yaw += (e.clientX - drag.x) * LOOK_SENSITIVITY
       look.current.pitch = MathUtils.clamp(
@@ -77,7 +78,7 @@ export default function PlayerController() {
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
-    const { mode, canMove, activeSchool, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
+    const { mode, canMove, activeSchool, activeSuit, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
     const position = camera.position
     if (mode === 'INTRO') return
 
@@ -91,14 +92,20 @@ export default function PlayerController() {
     }
 
     const school = education.find((s) => s.id === activeSchool)
-    if (school) {
-      // Glide up to the chosen frame and face it, taking the shortest turn.
-      const turn = FRAME_VIEW.yaw - look.current.yaw
+    const focus = activeSuit
+      ? suitView(activeSuit)
+      : school && { ...FRAME_VIEW, y: EYE_HEIGHT, z: school.wallZ }
+    let height = EYE_HEIGHT
+
+    if (focus) {
+      // Glide up to the chosen frame or suit and face it, taking the shortest turn.
+      const turn = focus.yaw - look.current.yaw
       const yaw = look.current.yaw + Math.atan2(Math.sin(turn), Math.cos(turn))
       look.current.yaw = MathUtils.damp(look.current.yaw, yaw, 5, delta)
-      look.current.pitch = MathUtils.damp(look.current.pitch, FRAME_VIEW.pitch, 5, delta)
-      position.x = MathUtils.damp(position.x, FRAME_VIEW.x, 4, delta)
-      position.z = MathUtils.damp(position.z, school.wallZ, 4, delta)
+      look.current.pitch = MathUtils.damp(look.current.pitch, focus.pitch, 5, delta)
+      position.x = MathUtils.damp(position.x, focus.x, 4, delta)
+      position.z = MathUtils.damp(position.z, focus.z, 4, delta)
+      height = focus.y
     } else {
       const held = keys.current
       const forward = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'))
@@ -131,7 +138,7 @@ export default function PlayerController() {
       }
     }
 
-    position.y = EYE_HEIGHT
+    position.y = MathUtils.damp(position.y, height, 4, delta)
     camera.rotation.set(look.current.pitch, look.current.yaw, 0)
   })
 
