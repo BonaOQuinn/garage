@@ -9,6 +9,7 @@ import { useGarageStore } from '../../store/useGarageStore'
 export const HOLOGRAM = { x: -0.35, y: 2.35, width: 1.6, height: 1.4 }
 
 const ROW = { width: 1.4, height: 0.2, gap: 0.06 }
+const LOG_OFF = { width: 0.42, height: 0.14 }
 const CYAN = '#67e8f9'
 
 /** Draws text onto a canvas and returns it as a texture. */
@@ -23,33 +24,61 @@ function textTexture(width: number, height: number, draw: (c: CanvasRenderingCon
   return texture
 }
 
-function rowTexture(label: string, detail: string, hovered: boolean) {
-  return textTexture(1400, 200, (c) => {
+/** A row or button face, drawn at 1000 pixels per metre so text keeps its shape at any size. */
+function rowTexture(label: string, detail: string, hovered: boolean, width: number, height: number) {
+  const w = Math.round(width * 1000)
+  const h = Math.round(height * 1000)
+  return textTexture(w, h, (c) => {
     c.fillStyle = hovered ? 'rgba(103,232,249,0.9)' : 'rgba(8,47,73,0.55)'
-    c.fillRect(0, 0, 1400, 200)
+    c.fillRect(0, 0, w, h)
     c.strokeStyle = CYAN
     c.lineWidth = 6
-    c.strokeRect(3, 3, 1394, 194)
+    c.strokeRect(3, 3, w - 6, h - 6)
     c.textBaseline = 'middle'
     c.fillStyle = hovered ? '#020b10' : '#e0fbff'
-    c.font = 'bold 78px monospace'
-    c.fillText(label.toUpperCase(), 50, 104)
+    c.font = `bold ${Math.round(h * 0.39)}px monospace`
+    if (!detail) {
+      // A plain button: label centred.
+      c.textAlign = 'center'
+      c.fillText(label.toUpperCase(), w / 2, h * 0.52)
+      return
+    }
+    c.fillText(label.toUpperCase(), 50, h * 0.52)
     c.textAlign = 'right'
-    c.font = '58px monospace'
-    c.fillText(detail, 1350, 104)
+    c.font = `${Math.round(h * 0.29)}px monospace`
+    c.fillText(detail, w - 50, h * 0.52)
   })
 }
 
 /** One clickable line of the hologram. */
-function HoloRow({ y, label, detail, onPress }: { y: number; label: string; detail: string; onPress: () => void }) {
+function HoloRow({
+  x = 0,
+  y,
+  width = ROW.width,
+  height = ROW.height,
+  label,
+  detail,
+  onPress,
+}: {
+  x?: number
+  y: number
+  width?: number
+  height?: number
+  label: string
+  detail: string
+  onPress: () => void
+}) {
   const [hovered, setHovered] = useState(false)
   useCursor(hovered)
-  const textures = useMemo(() => [rowTexture(label, detail, false), rowTexture(label, detail, true)], [label, detail])
+  const textures = useMemo(
+    () => [rowTexture(label, detail, false, width, height), rowTexture(label, detail, true, width, height)],
+    [label, detail, width, height],
+  )
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures])
 
   return (
     <mesh
-      position={[0, y, 0.01]}
+      position={[x, y, 0.01]}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation()
         setHovered(true)
@@ -60,7 +89,7 @@ function HoloRow({ y, label, detail, onPress }: { y: number; label: string; deta
         if (e.delta < 6) onPress()
       }}
     >
-      <planeGeometry args={[ROW.width, ROW.height]} />
+      <planeGeometry args={[width, height]} />
       <meshBasicMaterial map={textures[hovered ? 1 : 0]} transparent toneMapped={false} depthWrite={false} />
     </mesh>
   )
@@ -140,9 +169,16 @@ export default function ContactHologram() {
         {rows.map((row, i) => (
           <HoloRow key={row.label} y={top - 0.47 - i * (ROW.height + ROW.gap)} {...row} />
         ))}
-        <group position={[-(ROW.width - 0.45) / 2, -top + 0.13, 0]} scale={[0.45 / ROW.width, 0.75, 1]}>
-          <HoloRow y={0} label="Log off" detail="" onPress={() => viewContact(false)} />
-        </group>
+        {/* Lined up with the rows' left edge, with the same gap below the last row as between rows. */}
+        <HoloRow
+          x={-ROW.width / 2 + LOG_OFF.width / 2}
+          y={top - 0.47 - contact.length * (ROW.height + ROW.gap) + (ROW.height - LOG_OFF.height) / 2}
+          width={LOG_OFF.width}
+          height={LOG_OFF.height}
+          label="Log off"
+          detail=""
+          onPress={() => viewContact(false)}
+        />
       </group>
     </group>
   )
