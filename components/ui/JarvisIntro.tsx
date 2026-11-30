@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGarageStore } from '../../store/useGarageStore'
 import JarvisHud, { HudBackdrop } from './JarvisHud'
+import { jarvisUtterance } from './voice'
 
 const GREETING = "Welcome to Bona's garage. Do you want to enter?"
 // How long the HUD animates when the browser gives us no audio.
@@ -35,13 +36,7 @@ function useGreetingVoice() {
     }
     if (!('speechSynthesis' in window)) return animateSilently()
 
-    const utterance = new SpeechSynthesisUtterance(GREETING)
-    utterance.lang = 'en-GB'
-    utterance.voice =
-      window.speechSynthesis.getVoices().find((v) => v.lang === 'en-GB' && /male|george|ryan|daniel/i.test(v.name)) ??
-      null
-    utterance.rate = 0.95
-    utterance.pitch = 0.9
+    const utterance = jarvisUtterance(GREETING)
 
     let settled = false
     const fail = () => {
@@ -79,6 +74,7 @@ function useGreetingVoice() {
 
 function IntroScreen() {
   const setMode = useGarageStore((s) => s.setMode)
+  const setQuickView = useGarageStore((s) => s.setQuickView)
   const { speaking, beat, blocked, speak, stop } = useGreetingVoice()
 
   useEffect(() => {
@@ -119,6 +115,16 @@ function IntroScreen() {
         className="relative cursor-pointer rounded-full border border-cyan-400 px-10 py-3 tracking-widest uppercase transition hover:bg-cyan-400 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
       >
         Yes
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          stop()
+          setQuickView(true)
+        }}
+        className="relative cursor-pointer text-xs text-cyan-300/80 underline underline-offset-4 hover:text-white"
+      >
+        Short on time? Open the quick view
       </button>
       <p className="relative h-4 text-xs text-cyan-400/60">{blocked ? 'Click anywhere to hear J.A.R.V.I.S.' : ''}</p>
     </motion.div>

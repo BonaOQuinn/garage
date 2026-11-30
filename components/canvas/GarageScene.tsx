@@ -1,4 +1,5 @@
 import { Canvas } from '@react-three/fiber'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { DoubleSide } from 'three'
 import { useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
@@ -103,6 +104,10 @@ export default function GarageScene() {
       <SuitBay />
       <CarBay />
       <PlayerController />
+      {/* Soft glow on the light strips, suit tubes, rings and hologram zones: only near-white, untoned colours bloom. */}
+      <EffectComposer multisampling={4}>
+        <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.7} />
+      </EffectComposer>
     </Canvas>
   )
 }

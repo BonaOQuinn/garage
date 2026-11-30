@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import type { EnginePart } from '../data/portfolioData'
 
 export type GarageMode = 'INTRO' | 'EXPLORE' | 'SUIT_HUD' | 'CAR_INSPECT'
+/** Which part of the garage the visitor is standing in. */
+export type GarageZone = 'entrance' | 'center' | 'suits' | 'education' | 'cars'
 
 interface GarageState {
   mode: GarageMode
@@ -15,6 +17,9 @@ interface GarageState {
   activeSuit: string | null
   /** Id of the project whose car is being inspected, and the engine part picked. */
   activeCar: string | null
+  zone: GarageZone
+  /** True while the plain 2D overview is open. */
+  quickView: boolean
   activePart: EnginePart | null
   setMode: (mode: GarageMode) => void
   allowMovement: () => void
@@ -22,6 +27,8 @@ interface GarageState {
   viewSchool: (id: string | null) => void
   viewSuit: (id: string | null) => void
   viewCar: (id: string | null) => void
+  setZone: (zone: GarageZone) => void
+  setQuickView: (open: boolean) => void
   viewPart: (part: EnginePart | null) => void
 }
 
@@ -33,6 +40,8 @@ export const useGarageStore = create<GarageState>()((set) => ({
   activeSuit: null,
   activeCar: null,
   activePart: null,
+  zone: 'entrance',
+  quickView: false,
   setMode: (mode) => set({ mode }),
   allowMovement: () => set({ canMove: true }),
   walkTo: (walkTarget) => set({ walkTarget }),
@@ -40,5 +49,7 @@ export const useGarageStore = create<GarageState>()((set) => ({
   viewCar: (activeCar) =>
     set({ activeCar, activePart: activeCar ? 'block' : null, mode: activeCar ? 'CAR_INSPECT' : 'EXPLORE', walkTarget: null }),
   viewPart: (activePart) => set({ activePart }),
+  setZone: (zone) => set({ zone }),
+  setQuickView: (quickView) => set({ quickView }),
   viewSuit: (activeSuit) => set({ activeSuit, mode: activeSuit ? 'SUIT_HUD' : 'EXPLORE', walkTarget: null }),
 }))

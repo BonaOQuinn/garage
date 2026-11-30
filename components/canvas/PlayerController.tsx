@@ -5,6 +5,7 @@ import { education } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 import { DOOR_DELAY_S } from './ElevatorDoors'
 import { FRAME_VIEW } from './EducationWall'
+import type { GarageZone } from '../../store/useGarageStore'
 import { carViews } from './CarBay'
 import { clampToRoom, EYE_HEIGHT, isBlocked } from './room'
 import { suitView } from './SuitBay'
@@ -14,6 +15,14 @@ const WALK_SPEED = 3.5
 const LOOK_SENSITIVITY = 0.004
 const MAX_PITCH = 1.1
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+
+/** Which part of the garage a floor point belongs to, for the J.A.R.V.I.S. guide. */
+function zoneAt(x: number, z: number): GarageZone {
+  if (z < -12.5) return 'cars'
+  if (x < -3.5) return 'suits'
+  if (x > 3.5 && z < -3) return 'education'
+  return z > -4 ? 'entrance' : 'center'
+}
 
 /** First-person camera: elevator walk-in, arrow keys, drag to look, click to walk. */
 export default function PlayerController() {
@@ -30,7 +39,8 @@ export default function PlayerController() {
     let drag: { id: number; x: number; y: number } | null = null
 
     const keyDown = (e: KeyboardEvent) => {
-      if (!ARROWS.has(e.key)) return
+      // Leave the arrow keys alone while the quick view is open, so it can scroll.
+      if (!ARROWS.has(e.key) || useGarageStore.getState().quickView) return
       e.preventDefault()
       pressed.add(e.key)
     }
@@ -145,6 +155,8 @@ export default function PlayerController() {
     }
 
     position.y = MathUtils.damp(position.y, height, 4, delta)
+    const zone = zoneAt(position.x, position.z)
+    if (!focus && zone !== useGarageStore.getState().zone) useGarageStore.getState().setZone(zone)
     camera.rotation.set(look.current.pitch, look.current.yaw, 0)
   })
 

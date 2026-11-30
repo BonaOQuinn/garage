@@ -159,12 +159,12 @@ export function HudBackdrop() {
   )
 }
 
-export default function JarvisHud(voice: HudVoice) {
+export default function JarvisHud({ className, ...voice }: HudVoice & { className?: string }) {
   const { root, layer } = useHudMotion(voice)
   const dots = [-32, -23, -14, -4, 5, 13]
 
   return (
-    <svg ref={root} viewBox="30 30 388 388" className="relative aspect-square w-[min(60vh,90vw,540px)] shrink-0" aria-hidden>
+    <svg ref={root} viewBox="30 30 388 388" className={`relative aspect-square shrink-0 ${className ?? 'w-[min(60vh,90vw,540px)]'}`} aria-hidden>
       {/* Faint gear drawing behind the name. */}
       <g fill="none" stroke="#6fb9c9" opacity="0.22">
         <circle cx={C} cy={C} r="66" />

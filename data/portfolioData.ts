@@ -218,3 +218,16 @@ export const projects: Project[] = [
     },
   },
 ]
+
+/** 3D models used in the garage. Their licences require this credit; all were compressed and resized for the web. */
+export const credits: { title: string; author: string; license: string; url: string }[] = [
+  { title: 'Iron-man Mark 7', author: '3D MODELS', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/iron-man-mark-7-7bea9b927a564c989dd261ea23862a0e' },
+  { title: 'Iron Man Suit Light | Old Fortnite Asset', author: 'El_Scrubster', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/iron-man-suit-light-old-fortnite-asset-695f8c070eac43349fd62c8561469498' },
+  { title: 'Iron Man Suit Dark | Old Fortnite Asset', author: 'El_Scrubster', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/iron-man-suit-dark-old-fortnite-asset-e160b3d4611e400cbae4bf9c40f9c7f6' },
+  { title: 'Iron man Tony stark', author: 'DT_BRICKS', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/iron-man-tony-stark-eef3184f41474be192553696cdf288ca' },
+  { title: '1966 shelby ac cobra 427', author: 'amogusstrikesback2', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/1966-shelby-ac-cobra-427-204b49d0ae284dc7a3d1f44f71139648' },
+  { title: '1957 ferrari 500 trc', author: 'amogusstrikesback2', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/1957-ferrari-500-trc-60f53de5b78146f5b750a2ef458308fb' },
+  { title: 'Low poly Porsche 964 Wide Body', author: 'All-Wide', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/low-poly-porsche-964-wide-body-2554786e72b14c589ea2098a3bad1525' },
+  { title: '1970 Dodge Charger R/T Fast And Furious Edition', author: 'OUTPISTON', license: 'CC BY-NC-SA 4.0', url: 'https://sketchfab.com/3d-models/1970-dodge-charger-rt-fast-and-furious-edition-fd195aaa9dad4aefbace532050b7fca6' },
+  { title: '6 cylinder turbo-engine', author: 'La_Grekula', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/6-cylinder-turbo-engine-53d65ac13e474b4b97d93e7f64635c9f' },
+]
