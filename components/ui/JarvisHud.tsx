@@ -58,7 +58,7 @@ function Ticks({ from, to, step, inner, outer, width = 1, opacity = 0.6 }: {
 }
 
 /**
- * How each layer moves while J.A.R.V.I.S. talks. Every layer swings around its
+ * How each layer moves while F.R.I.D.A.Y. talks. Every layer swings around its
  * drawn position, so the HUD returns to the reference pose when he is quiet.
  */
 const MOTION = {
@@ -247,7 +247,7 @@ export default function JarvisHud({ className, ...voice }: HudVoice & { classNam
         fontWeight="700"
         fontSize="25"
       >
-        J.A.R.V.I.S.
+        F.R.I.D.A.Y.
       </text>
     </svg>
   )

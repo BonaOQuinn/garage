@@ -20,7 +20,7 @@ const LINES: Record<Topic, string> = {
 
 const MUTE_KEY = 'jarvis-guide-muted'
 
-/** Corner J.A.R.V.I.S. that points the way based on where the visitor is and what is open. */
+/** Corner F.R.I.D.A.Y. that points the way based on where the visitor is and what is open. */
 export default function JarvisGuide() {
   const canMove = useGarageStore((s) => s.canMove)
   const topic = useGarageStore<Topic>((s) =>
@@ -72,7 +72,7 @@ export default function JarvisGuide() {
       <JarvisHud speaking={speaking} beat={beat} className="w-16" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] tracking-[0.4em] text-cyan-300">J.A.R.V.I.S.</p>
+          <p className="text-[10px] tracking-[0.4em] text-cyan-300">F.R.I.D.A.Y.</p>
           <button
             type="button"
             onClick={toggleMute}

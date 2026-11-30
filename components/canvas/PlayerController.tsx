@@ -16,7 +16,7 @@ const LOOK_SENSITIVITY = 0.004
 const MAX_PITCH = 1.1
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
-/** Which part of the garage a floor point belongs to, for the J.A.R.V.I.S. guide. */
+/** Which part of the garage a floor point belongs to, for the F.R.I.D.A.Y. guide. */
 function zoneAt(x: number, z: number): GarageZone {
   if (z < -12.5) return 'cars'
   if (x < -3.5) return 'suits'

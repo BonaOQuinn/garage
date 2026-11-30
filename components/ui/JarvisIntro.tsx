@@ -130,7 +130,7 @@ function IntroScreen() {
       >
         Short on time? Open the quick view
       </button>
-      <p className="relative h-4 text-xs text-cyan-400/60">{blocked ? 'Click anywhere to hear J.A.R.V.I.S.' : ''}</p>
+      <p className="relative h-4 text-xs text-cyan-400/60">{blocked ? 'Click anywhere to hear F.R.I.D.A.Y.' : ''}</p>
     </motion.div>
   )
 }
