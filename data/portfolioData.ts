@@ -132,6 +132,8 @@ export interface Project {
   id: string
   name: string
   tagline: string
+  /** Three or four words F.R.I.D.A.Y. says when the hood opens. */
+  domain: string
   overview: string[]
   /** Why you built it. Empty shows "coming soon". */
   motivation: string
@@ -156,6 +158,7 @@ export const projects: Project[] = [
     id: 'easychef',
     name: 'EasyChefAI',
     tagline: 'AI fitness coach for web and Android',
+    domain: 'AI health and fitness',
     overview: [
       'Full-stack web and Android app where users chat with a bot to build a personalized fitness plan from their goals, weight, height, BMI, age, and dietary preferences.',
       "Used Google's Gemini API to create an AI fitness coach that strictly gives fitness and health advice.",
@@ -171,6 +174,7 @@ export const projects: Project[] = [
     id: 'handles',
     name: 'Handles',
     tagline: 'Computer vision basketball skill assessment (in progress)',
+    domain: 'Sports computer vision AI',
     overview: [
       'Built a dataset of 1,000+ frames from short videos covering a variety of players, environments, and basketballs, giving consistent ball tracking across frames with YOLO and ByteTrack.',
       "Applied MediaPipe pose estimation to track 33 keypoints across each player's body, improving the accuracy of AI skill feedback.",
@@ -185,6 +189,7 @@ export const projects: Project[] = [
     id: 'resume',
     name: 'Resume Optimization',
     tagline: 'RAG-powered resume tailoring with Claude',
+    domain: 'Generative AI career tools',
     overview: [
       'Built a Python and Streamlit app that writes a resume tailored to a pasted job description, using my real experience, projects, and skills stored in SQLite.',
       'Used LangChain, a Hugging Face model, and a Chroma vector database to find my most relevant background by meaning, not just keywords (RAG).',
@@ -200,6 +205,7 @@ export const projects: Project[] = [
     id: 'servers',
     name: 'Linux / Unix Server Development',
     tagline: 'Multi-VM infrastructure across six operating systems',
+    domain: 'Systems and network infrastructure',
     overview: [
       'Built and administered a multi-VM environment across OpenBSD, FreeBSD, AlmaLinux, Ubuntu, Solaris, and IBM AIX, integrating networking, storage, authentication, security, and application services.',
       'Engineered network and identity infrastructure with BIND9 forward/reverse DNS, LDAP centralized authentication, OpenSSL PKI/TLS certificates, SSH keys, VPN, port forwarding, and ProxyJump routing.',
@@ -229,5 +235,14 @@ export const credits: { title: string; author: string; license: string; url: str
   { title: '1957 ferrari 500 trc', author: 'amogusstrikesback2', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/1957-ferrari-500-trc-60f53de5b78146f5b750a2ef458308fb' },
   { title: 'Low poly Porsche 964 Wide Body', author: 'All-Wide', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/low-poly-porsche-964-wide-body-2554786e72b14c589ea2098a3bad1525' },
   { title: '1970 Dodge Charger R/T Fast And Furious Edition', author: 'OUTPISTON', license: 'CC BY-NC-SA 4.0', url: 'https://sketchfab.com/3d-models/1970-dodge-charger-rt-fast-and-furious-edition-fd195aaa9dad4aefbace532050b7fca6' },
+  { title: 'Monitoring Station', author: 'PolyPhantom', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/monitoring-station-ff50a8fa75d248ad8580b5e895ecd3d5' },
+  { title: 'Chair', author: 'PolyPhantom', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/chair-f9576f11ef0f42abb5562037eccac15d' },
   { title: '6 cylinder turbo-engine', author: 'La_Grekula', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/6-cylinder-turbo-engine-53d65ac13e474b4b97d93e7f64635c9f' },
+]
+
+/** Links on the contact workstation and in the quick view. */
+export const contact: { label: string; handle: string; url: string }[] = [
+  { label: 'LinkedIn', handle: 'bona-o-quinn', url: 'https://www.linkedin.com/in/bona-o-quinn-61748928a/' },
+  { label: 'GitHub', handle: 'BonaOQuinn', url: 'https://github.com/BonaOQuinn' },
+  { label: 'TikTok', handle: '@bonatruth', url: 'https://www.tiktok.com/@bonatruth' },
 ]

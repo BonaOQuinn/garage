@@ -2,9 +2,10 @@ import { useCursor } from '@react-three/drei'
 import { Component, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Box3, Mesh, MeshStandardMaterial, Vector3, type Texture } from 'three'
 import { experience, type Experience } from '../../data/portfolioData'
-import { useGarageStore } from '../../store/useGarageStore'
+import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { useGLTF } from './models'
 import { ROOM } from './room'
+import SectionSign from './SectionSign'
 import { useReflections } from './useReflections'
 
 const BAY = { width: 2.2, firstZ: -4, spacing: 2.8 }
@@ -95,8 +96,8 @@ function Bay({ job, z, envMap }: { job: Experience; z: number; envMap: Texture }
       onClick={(e) => {
         e.stopPropagation()
         // e.delta is how far the pointer travelled: ignore drag-to-look.
-        const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
-        if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) viewSuit(job.id)
+        const state = useGarageStore.getState()
+        if (e.delta < 6 && state.canMove && !isBusy(state)) viewSuit(job.id)
       }}
     >
       {/* Lit alcove: back panel, two light tubes and a plinth. */}
@@ -143,6 +144,7 @@ export default function SuitBay() {
     <group>
       {/* One light for the whole wall: a light per suit is costly. */}
       <pointLight position={[SUIT_X + 2, 3.2, middle]} intensity={30} distance={12} color="#cff6ff" />
+      <SectionSign title="EXPERIENCE" subtitle="SUIT BAY // WORK HISTORY" position={[-ROOM.width / 2 + 0.15, 3.6, middle]} rotation={[0, Math.PI / 2, 0]} width={3.4} />
       {experience.map((job, index) => (
         <Bay key={job.id} job={job} z={bayZ(index)} envMap={envMap} />
       ))}

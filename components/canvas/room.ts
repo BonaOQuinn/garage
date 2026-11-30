@@ -12,6 +12,19 @@ export function clampToRoom(x: number, z: number): [number, number] {
   return [Math.min(maxX, Math.max(-maxX, x)), Math.min(-MARGIN, Math.max(-ROOM.depth + MARGIN, z))]
 }
 
+/**
+ * Contact workstation in the middle of the garage. `facing` turns the whole desk so
+ * its screens face the elevator; the desk is laid out facing -x before that turn.
+ */
+export const WORKSTATION = { x: 0, z: -9.5, facing: Math.PI / 2, chairTurn: Math.PI / 2 }
+
+/** A point given in the desk's own layout (screens facing -x), placed in the room. */
+export function deskToRoom(x: number, z: number): [number, number] {
+  const c = Math.cos(WORKSTATION.facing)
+  const s = Math.sin(WORKSTATION.facing)
+  return [WORKSTATION.x + x * c + z * s, WORKSTATION.z - x * s + z * c]
+}
+
 /** The cars park in a row across the back of the garage, angled slightly toward the middle. */
 export const CAR_ROW = { z: -17.5, spacing: 3.2, length: 4.2, width: 1.9 }
 /** How far in front of a lid-less car its engine display stand sits. */
@@ -28,6 +41,12 @@ const obstacles = projects.flatMap((project, index) => {
   const car = { x, z, hx: CAR_ROW.width / 2 + 0.45, hz: CAR_ROW.length / 2 + 0.45 }
   return project.car.hood ? [car] : [car, { x, z: z + STAND_OFFSET, hx: 0.75, hz: 0.75 }]
 })
+{
+  // The desk and chair, in the desk's layout, turned to face the elevator.
+  const [x, z] = deskToRoom(-0.45, 0)
+  const turned = Math.abs(Math.sin(WORKSTATION.facing)) > 0.5
+  obstacles.push({ x, z, hx: turned ? 1.35 : 1.1, hz: turned ? 1.1 : 1.35 })
+}
 
 export function isBlocked(x: number, z: number) {
   return obstacles.some((o) => Math.abs(x - o.x) < o.hx && Math.abs(z - o.z) < o.hz)

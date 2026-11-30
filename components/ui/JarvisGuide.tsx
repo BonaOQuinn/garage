@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
+import { projects } from '../../data/portfolioData'
 import { useGarageStore, type GarageZone } from '../../store/useGarageStore'
 import JarvisHud from './JarvisHud'
 import { jarvisUtterance } from './voice'
 
-type Topic = GarageZone | 'suit' | 'car' | 'school'
+type Topic = GarageZone | 'suit' | 'car' | 'school' | 'terminal'
 
 const LINES: Record<Topic, string> = {
   entrance:
@@ -16,6 +17,8 @@ const LINES: Record<Topic, string> = {
   suit: "Suit systems online. Switch tabs for the overview, Bona's role, and the impact.",
   car: 'The engine block is the overview, the battery the motivation, the turbo the tech stack, and the ECU links to the code.',
   school: 'Academic records retrieved. Press Escape when you are done.',
+  contact: "This is Bona's workstation. Click the desk to open a secure channel.",
+  terminal: 'Secure channels open. Pick one to reach Bona directly.',
 }
 
 const MUTE_KEY = 'jarvis-guide-muted'
@@ -24,14 +27,17 @@ const MUTE_KEY = 'jarvis-guide-muted'
 export default function JarvisGuide() {
   const canMove = useGarageStore((s) => s.canMove)
   const topic = useGarageStore<Topic>((s) =>
-    s.activeSuit ? 'suit' : s.activeCar ? 'car' : s.activeSchool ? 'school' : s.zone,
+    s.activeSuit ? 'suit' : s.activeCar ? 'car' : s.activeSchool ? 'school' : s.contactOpen ? 'terminal' : s.zone,
   )
   const quickView = useGarageStore((s) => s.quickView)
+  const activeCar = useGarageStore((s) => s.activeCar)
+  // The car and contact panels sit top-left; on narrower screens move out of their way.
+  const sidePanelOpen = useGarageStore((s) => !!s.activeCar || s.contactOpen)
   const [shown, setShown] = useState<Topic>(topic)
   const [speaking, setSpeaking] = useState(false)
   const [muted, setMuted] = useState(() => localStorage.getItem(MUTE_KEY) === '1')
   const beat = useRef(0)
-  const spoken = useRef(new Set<Topic>())
+  const spoken = useRef(new Set<string>())
 
   // Wait a moment before switching, so walking along a boundary does not flicker.
   useEffect(() => {
@@ -39,11 +45,18 @@ export default function JarvisGuide() {
     return () => window.clearTimeout(timer)
   }, [topic])
 
-  // Say each line aloud the first time it comes up.
+  // Say each line aloud the first time it comes up. Opening a car also names the
+  // project and its domain, every time a different car is opened.
   useEffect(() => {
-    if (!canMove || quickView || muted || spoken.current.has(shown) || !('speechSynthesis' in window)) return
+    if (!canMove || quickView || muted || !('speechSynthesis' in window)) return
+    const project = shown === 'car' ? projects.find((p) => p.id === activeCar) : undefined
+    const key = project ? `car:${project.id}` : shown
+    if (spoken.current.has(key)) return
+    const line = spoken.current.has(shown) ? '' : LINES[shown]
     spoken.current.add(shown)
-    const utterance = jarvisUtterance(LINES[shown])
+    spoken.current.add(key)
+    const text = project ? `${line} ${project.name}. ${project.domain}.`.trim() : line
+    const utterance = jarvisUtterance(text)
     utterance.onstart = () => setSpeaking(true)
     utterance.onboundary = () => {
       beat.current += 1
@@ -51,7 +64,7 @@ export default function JarvisGuide() {
     utterance.onend = utterance.onerror = () => setSpeaking(false)
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(utterance)
-  }, [shown, canMove, quickView, muted])
+  }, [shown, activeCar, canMove, quickView, muted])
 
   const toggleMute = () => {
     const next = !muted
@@ -67,7 +80,7 @@ export default function JarvisGuide() {
   return (
     <aside
       aria-live="polite"
-      className="absolute top-4 right-4 z-20 flex w-[min(22rem,calc(100%-2rem))] items-start gap-3 rounded-xl border border-cyan-400/50 bg-slate-950/80 p-3 font-mono text-cyan-50 shadow-[0_0_30px_rgba(34,211,238,0.2)] backdrop-blur-sm"
+      className={`absolute right-4 z-20 flex ${sidePanelOpen ? 'top-4 max-lg:top-auto max-lg:bottom-4' : 'top-4'} w-[min(22rem,calc(100%-2rem))] items-start gap-3 rounded-xl border border-cyan-400/50 bg-slate-950/80 p-3 font-mono text-cyan-50 shadow-[0_0_30px_rgba(34,211,238,0.2)] backdrop-blur-sm`}
     >
       <JarvisHud speaking={speaking} beat={beat} className="w-16" />
       <div className="min-w-0 flex-1">

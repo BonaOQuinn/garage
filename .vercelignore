@@ -13,5 +13,7 @@ public/models/*
 !public/models/low_poly_porsche_964_wide_body.glb
 !public/models/1970_dodge_charger_rt.glb
 !public/models/6_cylinder_turbo-engine.glb
+!public/models/monitoring_station.glb
+!public/models/chair.glb
 
 .vercel

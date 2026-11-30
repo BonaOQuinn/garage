@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, type ReactNode } from 'react'
-import { credits, education, experience, projects } from '../../data/portfolioData'
+import { contact, credits, education, experience, projects } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -88,7 +88,7 @@ export default function QuickView() {
             </header>
 
             <nav aria-label="Sections" className="mt-6 flex flex-wrap gap-2 text-xs uppercase">
-              {['Experience', 'Projects', 'Education'].map((name) => (
+              {['Experience', 'Projects', 'Education', 'Contact'].map((name) => (
                 <a key={name} href={`#qv-${name.toLowerCase()}`} className="rounded border border-cyan-400/40 px-3 py-1 hover:bg-cyan-400/20">
                   {name}
                 </a>
@@ -132,6 +132,18 @@ export default function QuickView() {
                   {school.highlights.length > 0 && <Bullets items={school.highlights} />}
                 </Card>
               ))}
+            </Section>
+
+            <Section id="qv-contact" title="CONTACT">
+              <ul className="flex flex-wrap gap-3">
+                {contact.map((link) => (
+                  <li key={link.url}>
+                    <a href={link.url} target="_blank" rel="noreferrer" className="inline-block rounded-full border border-cyan-300 px-4 py-1.5 text-sm hover:bg-cyan-300 hover:text-black">
+                      {link.label} · {link.handle} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </Section>
 
             <footer className="mt-12 border-t border-cyan-400/30 pt-4 text-[11px] leading-relaxed text-cyan-300/70">

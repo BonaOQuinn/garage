@@ -2,7 +2,7 @@ import { useCursor } from '@react-three/drei'
 import { useEffect, useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { education, type School } from '../../data/portfolioData'
-import { useGarageStore } from '../../store/useGarageStore'
+import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { EYE_HEIGHT, ROOM } from './room'
 
 const FRAME = { width: 2, height: 1.5, y: 2.1 }
@@ -86,8 +86,8 @@ function Frame({ school }: { school: School }) {
       onClick={(e) => {
         e.stopPropagation()
         // e.delta is how far the pointer travelled: ignore drag-to-look.
-        const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
-        if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) viewSchool(school.id)
+        const state = useGarageStore.getState()
+        if (e.delta < 6 && state.canMove && !isBusy(state)) viewSchool(school.id)
       }}
     >
       <mesh position={[0, 0, 0.04]}>

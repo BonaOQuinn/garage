@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import CarPartPanel from './components/ui/CarPartPanel'
+import ContactPanel from './components/ui/ContactPanel'
 import ControlsHint from './components/ui/ControlsHint'
 import EducationModal from './components/ui/EducationModal'
 import JarvisGuide from './components/ui/JarvisGuide'
@@ -21,6 +22,7 @@ export default function App() {
       <EducationModal />
       <SuitHudModal />
       <CarPartPanel />
+      <ContactPanel />
       <JarvisGuide />
       <QuickViewButton />
       <QuickView />

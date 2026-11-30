@@ -2,13 +2,14 @@ import { Canvas } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { DefaultLoadingManager, DoubleSide } from 'three'
-import { useGarageStore } from '../../store/useGarageStore'
+import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
 import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
 import PlayerController from './PlayerController'
 import { clampToRoom, EYE_HEIGHT, ROOM } from './room'
 import SuitBay from './SuitBay'
+import Workstation from './Workstation'
 
 const START_Z = 3
 
@@ -34,9 +35,9 @@ function Room() {
       <mesh
         position={[0, -0.1, -depth / 2]}
         onClick={(e) => {
-          const { canMove, activeSchool, activeSuit, activeCar, walkTo } = useGarageStore.getState()
+          const state = useGarageStore.getState()
           // e.delta is how far the pointer travelled: ignore drag-to-look.
-          if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) walkTo(clampToRoom(e.point.x, e.point.z))
+          if (e.delta < 6 && state.canMove && !isBusy(state)) state.walkTo(clampToRoom(e.point.x, e.point.z))
         }}
       >
         <boxGeometry args={[width, 0.2, depth]} />
@@ -118,6 +119,7 @@ export default function GarageScene() {
       <EducationWall />
       <SuitBay />
       <CarBay />
+      <Workstation />
       <PlayerController />
       {/* Soft glow on the light strips, suit tubes, rings and hologram zones: only near-white, untoned colours bloom. */}
       <EffectComposer multisampling={4}>

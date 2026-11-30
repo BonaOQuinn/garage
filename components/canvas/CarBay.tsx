@@ -4,11 +4,12 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNo
 import { Box3, DoubleSide, Group, MathUtils, Mesh, MeshStandardMaterial, Vector3, type Object3D, type Texture } from 'three'
 import { clone as cloneRigged } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { projects, type Project } from '../../data/portfolioData'
-import { useGarageStore } from '../../store/useGarageStore'
+import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { useGLTF } from './models'
 import EngineAssembly, { assemblySize, useEngineSize } from './EngineAssembly'
 import EngineZones from './EngineZones'
 import { CAR_ROW, carSlot, STAND_OFFSET } from './room'
+import SectionSign from './SectionSign'
 import { useReflections } from './useReflections'
 
 const PLATFORM_HEIGHT = 0.12
@@ -221,9 +222,9 @@ function Car({ project, index, envMap }: { project: Project; index: number; envM
       onPointerOut={() => setHovered(false)}
       onClick={(e) => {
         e.stopPropagation()
-        const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
+        const state = useGarageStore.getState()
         // e.delta is how far the pointer travelled: ignore drag-to-look.
-        if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) viewCar(project.id)
+        if (e.delta < 6 && state.canMove && !isBusy(state)) viewCar(project.id)
       }}
     >
       {/* Display platform with a glowing edge. */}
@@ -251,6 +252,8 @@ export default function CarBay() {
   const envMap = useReflections()
   return (
     <group>
+      {/* Hangs over the front of the car row, facing the elevator. */}
+      <SectionSign title="PROJECTS" subtitle="CAR BAY // BUILDS" position={[0, 3.7, CAR_ROW.z + CAR_ROW.length / 2 + 0.4]} width={3.6} />
       {projects.map((project, index) => (
         <Car key={project.id} project={project} index={index} envMap={envMap} />
       ))}

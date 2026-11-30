@@ -2,7 +2,7 @@ import { useGarageStore } from '../../store/useGarageStore'
 
 /** Always-available way out of the 3D scene into the plain overview. */
 export default function QuickViewButton() {
-  const hidden = useGarageStore((s) => s.mode === 'INTRO' || !!s.activeSuit || !!s.activeCar)
+  const hidden = useGarageStore((s) => s.mode === 'INTRO' || !!s.activeSuit || !!s.activeCar || s.contactOpen)
   const setQuickView = useGarageStore((s) => s.setQuickView)
   if (hidden) return null
   return (

@@ -3,7 +3,7 @@ import type { EnginePart } from '../data/portfolioData'
 
 export type GarageMode = 'INTRO' | 'EXPLORE' | 'SUIT_HUD' | 'CAR_INSPECT'
 /** Which part of the garage the visitor is standing in. */
-export type GarageZone = 'entrance' | 'center' | 'suits' | 'education' | 'cars'
+export type GarageZone = 'entrance' | 'center' | 'suits' | 'education' | 'cars' | 'contact'
 
 interface GarageState {
   mode: GarageMode
@@ -18,6 +18,8 @@ interface GarageState {
   /** Id of the project whose car is being inspected, and the engine part picked. */
   activeCar: string | null
   zone: GarageZone
+  /** True while the contact workstation is open. */
+  contactOpen: boolean
   /** True while the plain 2D overview is open. */
   quickView: boolean
   /** Share of the garage's 3D files downloaded, from 0 to 1. */
@@ -30,6 +32,7 @@ interface GarageState {
   viewSuit: (id: string | null) => void
   viewCar: (id: string | null) => void
   setZone: (zone: GarageZone) => void
+  viewContact: (open: boolean) => void
   setQuickView: (open: boolean) => void
   setLoadProgress: (progress: number) => void
   viewPart: (part: EnginePart | null) => void
@@ -44,6 +47,7 @@ export const useGarageStore = create<GarageState>()((set) => ({
   activeCar: null,
   activePart: null,
   zone: 'entrance',
+  contactOpen: false,
   quickView: false,
   loadProgress: 0,
   setMode: (mode) => set({ mode }),
@@ -54,7 +58,13 @@ export const useGarageStore = create<GarageState>()((set) => ({
     set({ activeCar, activePart: activeCar ? 'block' : null, mode: activeCar ? 'CAR_INSPECT' : 'EXPLORE', walkTarget: null }),
   viewPart: (activePart) => set({ activePart }),
   setZone: (zone) => set({ zone }),
+  viewContact: (contactOpen) => set({ contactOpen, walkTarget: null }),
   setQuickView: (quickView) => set({ quickView }),
   setLoadProgress: (loadProgress) => set({ loadProgress }),
   viewSuit: (activeSuit) => set({ activeSuit, mode: activeSuit ? 'SUIT_HUD' : 'EXPLORE', walkTarget: null }),
 }))
+
+/** True while a frame, suit, car or the workstation is open, so other clicks and walking wait. */
+export function isBusy(s: Pick<GarageState, 'activeSchool' | 'activeSuit' | 'activeCar' | 'contactOpen'>) {
+  return !!(s.activeSchool || s.activeSuit || s.activeCar || s.contactOpen)
+}

@@ -2,13 +2,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { MathUtils } from 'three'
 import { education } from '../../data/portfolioData'
-import { useGarageStore } from '../../store/useGarageStore'
+import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { DOOR_DELAY_S } from './ElevatorDoors'
 import { FRAME_VIEW } from './EducationWall'
 import type { GarageZone } from '../../store/useGarageStore'
 import { carViews } from './CarBay'
-import { clampToRoom, EYE_HEIGHT, isBlocked } from './room'
+import { clampToRoom, EYE_HEIGHT, isBlocked, WORKSTATION } from './room'
 import { suitView } from './SuitBay'
+import { WORKSTATION_VIEW } from './Workstation'
 
 const INSIDE_Z = -2.5
 const WALK_SPEED = 3.5
@@ -18,6 +19,7 @@ const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 /** Which part of the garage a floor point belongs to, for the F.R.I.D.A.Y. guide. */
 function zoneAt(x: number, z: number): GarageZone {
+  if (Math.hypot(x - WORKSTATION.x, z - WORKSTATION.z) < 2.8) return 'contact'
   if (z < -12.5) return 'cars'
   if (x < -3.5) return 'suits'
   if (x > 3.5 && z < -3) return 'education'
@@ -53,8 +55,8 @@ export default function PlayerController() {
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
     }
     const pointerMove = (e: PointerEvent) => {
-      const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
-      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool || activeSuit || activeCar) return
+      const state = useGarageStore.getState()
+      if (!drag || drag.id !== e.pointerId || !state.canMove || isBusy(state)) return
       // Drag the scene: pulling right turns the view left.
       look.current.yaw += (e.clientX - drag.x) * LOOK_SENSITIVITY
       look.current.pitch = MathUtils.clamp(
@@ -89,7 +91,7 @@ export default function PlayerController() {
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
-    const { mode, canMove, activeSchool, activeSuit, activeCar, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
+    const { mode, canMove, activeSchool, activeSuit, activeCar, contactOpen, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
     const position = camera.position
     if (mode === 'INTRO') return
 
@@ -103,7 +105,9 @@ export default function PlayerController() {
     }
 
     const school = education.find((s) => s.id === activeSchool)
-    const focus = activeCar
+    const focus = contactOpen
+      ? WORKSTATION_VIEW
+      : activeCar
       ? carViews.get(activeCar)
       : activeSuit
       ? suitView(activeSuit)
