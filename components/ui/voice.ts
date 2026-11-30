@@ -25,3 +25,31 @@ export function jarvisUtterance(text: string) {
   utterance.pitch = 1.05
   return utterance
 }
+
+/**
+ * Runs `then` once the browser has loaded its voices. On a first visit Chrome and
+ * Edge report no voices for a moment, and speaking then uses the default (often male)
+ * voice. Gives up waiting after a second and a half. Returns a function that cancels.
+ */
+export function whenVoicesReady(then: () => void) {
+  const synth = window.speechSynthesis
+  if (synth.getVoices().length > 0) {
+    then()
+    return () => {}
+  }
+  let done = false
+  const run = () => {
+    if (done) return
+    done = true
+    synth.removeEventListener('voiceschanged', run)
+    window.clearTimeout(timer)
+    then()
+  }
+  synth.addEventListener('voiceschanged', run)
+  const timer = window.setTimeout(run, 1500)
+  return () => {
+    done = true
+    synth.removeEventListener('voiceschanged', run)
+    window.clearTimeout(timer)
+  }
+}

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGarageStore } from '../../store/useGarageStore'
 import JarvisHud, { HudBackdrop } from './JarvisHud'
-import { jarvisUtterance } from './voice'
+import { jarvisUtterance, whenVoicesReady } from './voice'
 
 const GREETING = "Welcome to Bona's garage. Do you want to enter?"
 // How long the HUD animates when the browser gives us no audio.
@@ -19,23 +19,22 @@ function useGreetingVoice() {
   const timers = useRef<number[]>([])
   const current = useRef<SpeechSynthesisUtterance | null>(null)
   const beat = useRef(0)
+  const cancelWait = useRef<() => void>(() => {})
 
   const stop = useCallback(() => {
+    cancelWait.current()
     timers.current.forEach(window.clearTimeout)
     timers.current = []
     current.current = null
     window.speechSynthesis?.cancel()
   }, [])
 
-  const speak = useCallback(() => {
-    stop()
+  const say = useCallback(() => {
     const animateSilently = () => {
       setBlocked(true)
       setSpeaking(true)
       timers.current.push(window.setTimeout(() => setSpeaking(false), SILENT_SPEECH_MS))
     }
-    if (!('speechSynthesis' in window)) return animateSilently()
-
     const utterance = jarvisUtterance(GREETING)
 
     let settled = false
@@ -67,7 +66,19 @@ function useGreetingVoice() {
     window.speechSynthesis.speak(utterance)
     // Some browsers drop blocked speech without firing any event.
     timers.current.push(window.setTimeout(fail, 1500))
-  }, [stop])
+  }, [])
+
+  const speak = useCallback(() => {
+    stop()
+    const animateSilently = () => {
+      setBlocked(true)
+      setSpeaking(true)
+      timers.current.push(window.setTimeout(() => setSpeaking(false), SILENT_SPEECH_MS))
+    }
+    if (!('speechSynthesis' in window)) return animateSilently()
+    // Wait for the voice list, or the browser falls back to its default voice.
+    cancelWait.current = whenVoicesReady(say)
+  }, [stop, say])
 
   return { speaking, beat, blocked, speak, stop }
 }
