@@ -76,7 +76,9 @@ type LayerName = keyof typeof MOTION
 
 function useHudMotion({ speaking, beat }: HudVoice) {
   const layers = useRef<Partial<Record<LayerName, SVGGElement>>>({})
-  const root = useRef<SVGSVGElement>(null)
+  // A soft glow behind the rings. Only its opacity changes, which the browser can do
+  // without redrawing the rings (a per-frame CSS drop-shadow forced a full redraw).
+  const glow = useRef<HTMLDivElement>(null)
   const talking = useRef(speaking)
   talking.current = speaking
 
@@ -109,7 +111,7 @@ function useHudMotion({ speaking, beat }: HudVoice) {
           `translate(${C} ${C}) rotate(${angle}) scale(${scale}) translate(${-C} ${-C})`,
         )
       }
-      if (root.current) root.current.style.filter = `drop-shadow(0 0 ${6 + voice * 16}px rgba(80,200,240,0.55))`
+      if (glow.current) glow.current.style.opacity = String(0.35 + voice * 0.65)
       frame = requestAnimationFrame(tick)
     }
 
@@ -121,7 +123,7 @@ function useHudMotion({ speaking, beat }: HudVoice) {
     if (element) layers.current[name] = element
     else delete layers.current[name]
   }
-  return { root, layer }
+  return { glow, layer }
 }
 
 function Layer({ attach, children }: { attach: (element: SVGGElement | null) => void; children: ReactNode }) {
@@ -160,11 +162,17 @@ export function HudBackdrop() {
 }
 
 export default function JarvisHud({ className, ...voice }: HudVoice & { className?: string }) {
-  const { root, layer } = useHudMotion(voice)
+  const { glow, layer } = useHudMotion(voice)
   const dots = [-32, -23, -14, -4, 5, 13]
 
   return (
-    <svg ref={root} viewBox="30 30 388 388" className={`relative aspect-square shrink-0 ${className ?? 'w-[min(60vh,90vw,540px)]'}`} aria-hidden>
+    <div className={`relative aspect-square shrink-0 ${className ?? 'w-[min(60vh,90vw,540px)]'}`} aria-hidden>
+    <div
+      ref={glow}
+      className="absolute inset-[6%] rounded-full opacity-35 will-change-[opacity]"
+      style={{ background: 'radial-gradient(circle, rgba(80,200,240,0.45) 0%, rgba(80,200,240,0.18) 45%, transparent 70%)' }}
+    />
+    <svg viewBox="30 30 388 388" className="relative h-full w-full">
       {/* Faint gear drawing behind the name. */}
       <g fill="none" stroke="#6fb9c9" opacity="0.22">
         <circle cx={C} cy={C} r="66" />
@@ -250,5 +258,6 @@ export default function JarvisHud({ className, ...voice }: HudVoice & { classNam
         F.R.I.D.A.Y.
       </text>
     </svg>
+    </div>
   )
 }

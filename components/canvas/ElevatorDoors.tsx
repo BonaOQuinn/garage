@@ -16,7 +16,9 @@ export default function ElevatorDoors() {
   const seam = useRef<Mesh>(null)
   const elapsed = useRef(0)
 
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
+    // The scene is paused during the intro, so its first frame can report a huge time step.
+    const delta = Math.min(rawDelta, 0.05)
     if (useGarageStore.getState().mode === 'INTRO' || !left.current || !right.current) return
     elapsed.current += delta
     if (elapsed.current < DOOR_DELAY_S) return

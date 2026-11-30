@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useGarageStore } from './store/useGarageStore'
 import CarPartPanel from './components/ui/CarPartPanel'
 import ContactLinksA11y from './components/ui/ContactLinksA11y'
 import ControlsHint from './components/ui/ControlsHint'
@@ -12,12 +13,33 @@ import SuitHudModal from './components/ui/SuitHudModal'
 // The 3D engine is most of the download, so it loads behind the intro instead of before it.
 const GarageScene = lazy(() => import('./components/canvas/GarageScene'))
 
+/**
+ * Starting the 3D engine briefly blocks the page, so wait until the intro is on
+ * screen and the browser is idle. Clicking Yes starts it straight away.
+ */
+function useSceneStart() {
+  const entered = useGarageStore((s) => s.mode !== 'INTRO')
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(() => setIdle(true), { timeout: 1500 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(() => setIdle(true), 800)
+    return () => clearTimeout(id)
+  }, [])
+  return idle || entered
+}
+
 export default function App() {
+  const startScene = useSceneStart()
   return (
     <main className="relative h-full w-full">
-      <Suspense fallback={null}>
-        <GarageScene />
-      </Suspense>
+      {startScene && (
+        <Suspense fallback={null}>
+          <GarageScene />
+        </Suspense>
+      )}
       <ControlsHint />
       <EducationModal />
       <SuitHudModal />

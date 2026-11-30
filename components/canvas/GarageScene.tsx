@@ -1,7 +1,7 @@
-import { Canvas } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { DefaultLoadingManager, DoubleSide } from 'three'
+import { DefaultLoadingManager, DoubleSide, Mesh, type Texture } from 'three'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
@@ -98,7 +98,11 @@ function ElevatorCab() {
 function useLoadProgress() {
   useEffect(() => {
     const { setLoadProgress } = useGarageStore.getState()
-    DefaultLoadingManager.onProgress = (_url, loaded, total) => setLoadProgress(total ? loaded / total : 0)
+    // Only report whole-percent steps, so the intro is not re-rendered for every file.
+    DefaultLoadingManager.onProgress = (_url, loaded, total) => {
+      const progress = total ? Math.floor((loaded / total) * 100) / 100 : 0
+      if (progress !== useGarageStore.getState().loadProgress) setLoadProgress(progress)
+    }
     DefaultLoadingManager.onLoad = () => setLoadProgress(1)
     return () => {
       DefaultLoadingManager.onProgress = () => {}
@@ -107,10 +111,68 @@ function useLoadProgress() {
   }, [])
 }
 
+const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'] as const
+
+/**
+ * Once everything has downloaded, prepares the garage while the intro is still up:
+ * compiles shaders one mesh per frame (in parallel where the browser supports it),
+ * then uploads textures a couple per frame. Clicking Yes then starts without a stall.
+ */
+function Warmup() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const advance = useThree((s) => s.advance)
+  const loaded = useGarageStore((s) => s.loadProgress >= 1)
+  const started = useRef(false)
+
+  useEffect(() => {
+    if (!loaded || started.current) return
+    started.current = true
+    let cancelled = false
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    void (async () => {
+      // Compile one mesh per frame, so no single step can freeze the intro animation.
+      // Meshes that share a shader reuse it, so most of these steps are instant.
+      const meshes: Mesh[] = []
+      scene.traverse((object) => {
+        if (object instanceof Mesh) meshes.push(object)
+      })
+      for (const mesh of meshes) {
+        if (cancelled) return
+        await gl.compileAsync(mesh, camera, scene)
+        await nextFrame()
+      }
+      const textures = new Set<Texture>()
+      meshes.forEach((object) => {
+        for (const material of [object.material].flat())
+          for (const slot of TEXTURE_SLOTS) {
+            const texture = (material as unknown as Record<string, unknown>)[slot] as Texture | undefined
+            if (texture?.isTexture) textures.add(texture)
+          }
+      })
+      for (const [i, texture] of [...textures].entries()) {
+        if (cancelled) return
+        gl.initTexture(texture)
+        if (i % 2 === 1) await nextFrame()
+      }
+      // One hidden frame readies the glow pass too; the intro still covers the canvas.
+      if (!cancelled && useGarageStore.getState().mode === 'INTRO') advance(performance.now())
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [loaded, gl, scene, camera, advance])
+
+  return null
+}
+
 export default function GarageScene() {
   useLoadProgress()
+  // Draw nothing while the intro covers the canvas; models still load meanwhile.
+  const frameloop = useGarageStore((s) => (s.mode === 'INTRO' ? 'never' : 'always'))
   return (
-    <Canvas camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
+    <Canvas frameloop={frameloop} camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#05070a']} />
       <hemisphereLight args={['#cfe8ff', '#404040', 1.4]} />
       <Room />
@@ -121,6 +183,7 @@ export default function GarageScene() {
       <CarBay />
       <Workstation />
       <PlayerController />
+      <Warmup />
       {/* Soft glow on the light strips, suit tubes, rings and hologram zones: only near-white, untoned colours bloom. */}
       <EffectComposer multisampling={4}>
         <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.7} />
