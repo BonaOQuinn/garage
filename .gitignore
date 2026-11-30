@@ -1,4 +1,14 @@
 node_modules/
 dist/
 .env*
-public/models/
+# Only the models the site uses are published; other downloads stay local.
+public/models/*
+!public/models/iron-man_mark_7.glb
+!public/models/iron_man_suit_light__old_fortnite_asset.glb
+!public/models/iron_man_suit_dark__old_fortnite_asset.glb
+!public/models/iron_man_tony_stark.glb
+!public/models/1966_shelby_ac_cobra_427.glb
+!public/models/1957_ferrari_500_trc.glb
+!public/models/low_poly_porsche_964_wide_body.glb
+!public/models/1970_dodge_charger_rt.glb
+!public/models/6_cylinder_turbo-engine.glb
