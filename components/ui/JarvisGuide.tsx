@@ -23,6 +23,10 @@ const LINES: Record<Topic, string> = {
 
 const MUTE_KEY = 'jarvis-guide-muted'
 
+/** Spoken after the "secure channels" line when the contact hologram opens; not shown on screen. */
+const TIKTOK_PITCH =
+  "Pro tip: follow Bona on TikTok. He breaks down computer science and the marketing behind every project he ships, so you get the build and the playbook before anyone else."
+
 /** Corner F.R.I.D.A.Y. that points the way based on where the visitor is and what is open. */
 export default function JarvisGuide() {
   const canMove = useGarageStore((s) => s.canMove)
@@ -55,7 +59,11 @@ export default function JarvisGuide() {
     const line = spoken.current.has(shown) ? '' : LINES[shown]
     spoken.current.add(shown)
     spoken.current.add(key)
-    const text = project ? `${line} ${project.name}. ${project.domain}.`.trim() : line
+    const text = project
+      ? `${line} ${project.name}. ${project.domain}.`.trim()
+      : shown === 'terminal'
+        ? `${line} ${TIKTOK_PITCH}`
+        : line
     const utterance = jarvisUtterance(text)
     utterance.onstart = () => setSpeaking(true)
     utterance.onboundary = () => {
