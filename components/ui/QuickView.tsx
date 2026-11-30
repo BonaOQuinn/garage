@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, type ReactNode } from 'react'
-import { contact, credits, education, experience, projects } from '../../data/portfolioData'
+import { about, contact, credits, education, experience, projects } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -88,12 +88,27 @@ export default function QuickView() {
             </header>
 
             <nav aria-label="Sections" className="mt-6 flex flex-wrap gap-2 text-xs uppercase">
-              {['Experience', 'Projects', 'Education', 'Contact'].map((name) => (
+              {['About', 'Experience', 'Projects', 'Education', 'Contact'].map((name) => (
                 <a key={name} href={`#qv-${name.toLowerCase()}`} className="rounded border border-cyan-400/40 px-3 py-1 hover:bg-cyan-400/20">
                   {name}
                 </a>
               ))}
             </nav>
+
+            <Section id="qv-about" title="ABOUT">
+              <article className="flex flex-col gap-4 rounded-lg border border-cyan-400/30 bg-cyan-950/30 p-4 sm:flex-row">
+                <img src={about.photos[0]} alt="Bona O'Quinn" className="aspect-[3/4] w-full rounded object-cover sm:w-40" />
+                <div>
+                  <h3 className="text-lg text-white">{about.name}</h3>
+                  <p className="text-sm text-cyan-300">{about.tagline}</p>
+                  {about.paragraphs.map((p) => (
+                    <p key={p} className="mt-3 text-sm leading-relaxed text-cyan-50/90">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              </article>
+            </Section>
 
             <Section id="qv-experience" title="EXPERIENCE">
               {experience.map((job) => (

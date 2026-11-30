@@ -246,3 +246,15 @@ export const contact: { label: string; handle: string; url: string }[] = [
   { label: 'GitHub', handle: 'BonaOQuinn', url: 'https://github.com/BonaOQuinn' },
   { label: 'TikTok', handle: '@bonatruth', url: 'https://www.tiktok.com/@bonatruth' },
 ]
+
+/** The About face of the desk hologram, and the quick view's About section. */
+export const about = {
+  name: "I'm Bona O'Quinn",
+  tagline: 'I am a creator and collaborator',
+  paragraphs: [
+    "Self-starter. I thrive in intimate settings, because that's when I feel most inspired and most motivated: around like-minded entrepreneurs with a startup mindset.",
+    "I'm also a musician. I love playing the guitar and performing.",
+  ],
+  /** Shown in turn, two seconds each. */
+  photos: ['/images/about/bona-1.jpg', '/images/about/bona-2.jpg', '/images/about/bona-3.jpg', '/images/about/bona-4.jpg'],
+}

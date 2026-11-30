@@ -17,8 +17,8 @@ const LINES: Record<Topic, string> = {
   suit: "Suit systems online. Switch tabs for the overview, Bona's role, and the impact.",
   car: 'The engine block is the overview, the battery the motivation, the turbo the tech stack, and the ECU links to the code.',
   school: 'Academic records retrieved. Press Escape when you are done.',
-  contact: "This is Bona's workstation. Click the desk to open a secure channel.",
-  terminal: 'Secure channels open. Pick one to reach Bona directly.',
+  contact: "This is Bona's control desk. Click it to meet Bona or open a secure channel.",
+  terminal: "Bona's file is open. Turn the cube for his story or his secure channels.",
 }
 
 const MUTE_KEY = 'jarvis-guide-muted'
