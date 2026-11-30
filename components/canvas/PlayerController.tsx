@@ -1,0 +1,139 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { MathUtils } from 'three'
+import { education } from '../../data/portfolioData'
+import { useGarageStore } from '../../store/useGarageStore'
+import { DOOR_DELAY_S } from './ElevatorDoors'
+import { FRAME_VIEW } from './EducationWall'
+import { clampToRoom, EYE_HEIGHT } from './room'
+
+const INSIDE_Z = -2.5
+const WALK_SPEED = 3.5
+const LOOK_SENSITIVITY = 0.004
+const MAX_PITCH = 1.1
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+
+/** First-person camera: elevator walk-in, arrow keys, drag to look, click to walk. */
+export default function PlayerController() {
+  const camera = useThree((s) => s.camera)
+  const canvas = useThree((s) => s.gl.domElement)
+  const keys = useRef(new Set<string>())
+  const look = useRef({ yaw: 0, pitch: 0 })
+  const walkInTime = useRef(0)
+
+  useEffect(() => {
+    camera.rotation.order = 'YXZ'
+    canvas.style.touchAction = 'none'
+    const pressed = keys.current
+    let drag: { id: number; x: number; y: number } | null = null
+
+    const keyDown = (e: KeyboardEvent) => {
+      if (!ARROWS.has(e.key)) return
+      e.preventDefault()
+      pressed.add(e.key)
+    }
+    const keyUp = (e: KeyboardEvent) => pressed.delete(e.key)
+    const release = () => {
+      pressed.clear()
+      drag = null
+    }
+    const pointerDown = (e: PointerEvent) => {
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    }
+    const pointerMove = (e: PointerEvent) => {
+      const { canMove, activeSchool } = useGarageStore.getState()
+      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool) return
+      // Drag the scene: pulling right turns the view left.
+      look.current.yaw += (e.clientX - drag.x) * LOOK_SENSITIVITY
+      look.current.pitch = MathUtils.clamp(
+        look.current.pitch + (e.clientY - drag.y) * LOOK_SENSITIVITY,
+        -MAX_PITCH,
+        MAX_PITCH,
+      )
+      drag.x = e.clientX
+      drag.y = e.clientY
+    }
+    const pointerUp = () => {
+      drag = null
+    }
+
+    window.addEventListener('keydown', keyDown)
+    window.addEventListener('keyup', keyUp)
+    window.addEventListener('blur', release)
+    canvas.addEventListener('pointerdown', pointerDown)
+    window.addEventListener('pointermove', pointerMove)
+    window.addEventListener('pointerup', pointerUp)
+    window.addEventListener('pointercancel', pointerUp)
+    return () => {
+      window.removeEventListener('keydown', keyDown)
+      window.removeEventListener('keyup', keyUp)
+      window.removeEventListener('blur', release)
+      canvas.removeEventListener('pointerdown', pointerDown)
+      window.removeEventListener('pointermove', pointerMove)
+      window.removeEventListener('pointerup', pointerUp)
+      window.removeEventListener('pointercancel', pointerUp)
+    }
+  }, [camera, canvas])
+
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    const { mode, canMove, activeSchool, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
+    const position = camera.position
+    if (mode === 'INTRO') return
+
+    if (!canMove) {
+      // Walk the visitor out of the elevator once the doors have mostly opened.
+      walkInTime.current += delta
+      if (walkInTime.current < DOOR_DELAY_S + 1.4) return
+      position.z = MathUtils.damp(position.z, INSIDE_Z, 1.2, rawDelta)
+      if (position.z - INSIDE_Z < 0.05) allowMovement()
+      return
+    }
+
+    const school = education.find((s) => s.id === activeSchool)
+    if (school) {
+      // Glide up to the chosen frame and face it, taking the shortest turn.
+      const turn = FRAME_VIEW.yaw - look.current.yaw
+      const yaw = look.current.yaw + Math.atan2(Math.sin(turn), Math.cos(turn))
+      look.current.yaw = MathUtils.damp(look.current.yaw, yaw, 5, delta)
+      look.current.pitch = MathUtils.damp(look.current.pitch, FRAME_VIEW.pitch, 5, delta)
+      position.x = MathUtils.damp(position.x, FRAME_VIEW.x, 4, delta)
+      position.z = MathUtils.damp(position.z, school.wallZ, 4, delta)
+    } else {
+      const held = keys.current
+      const forward = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'))
+      const strafe = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'))
+      let dx = 0
+      let dz = 0
+
+      if (forward || strafe) {
+        if (walkTarget) walkTo(null)
+        const { yaw } = look.current
+        const step = (WALK_SPEED * delta) / Math.hypot(forward, strafe)
+        dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * step
+        dz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * step
+      } else if (walkTarget) {
+        const tx = walkTarget[0] - position.x
+        const tz = walkTarget[1] - position.z
+        const distance = Math.hypot(tx, tz)
+        const step = Math.min(distance, WALK_SPEED * delta)
+        if (distance < 0.05) walkTo(null)
+        else {
+          dx = (tx / distance) * step
+          dz = (tz / distance) * step
+        }
+      }
+
+      if (dx || dz) {
+        const [x, z] = clampToRoom(position.x + dx, position.z + dz)
+        position.x = x
+        position.z = z
+      }
+    }
+
+    position.y = EYE_HEIGHT
+    camera.rotation.set(look.current.pitch, look.current.yaw, 0)
+  })
+
+  return null
+}

@@ -1,13 +1,12 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
-import { DoubleSide, MathUtils } from 'three'
+import { Canvas } from '@react-three/fiber'
+import { DoubleSide } from 'three'
 import { useGarageStore } from '../../store/useGarageStore'
-import ElevatorDoors, { DOOR_DELAY_S, DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
+import EducationWall from './EducationWall'
+import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
+import PlayerController from './PlayerController'
+import { clampToRoom, EYE_HEIGHT, ROOM } from './room'
 
-const ROOM = { width: 14, height: 5, depth: 16 }
-const EYE_HEIGHT = 1.7
 const START_Z = 3
-const INSIDE_Z = -2.5
 
 type Vec3 = [number, number, number]
 
@@ -27,7 +26,18 @@ function Room() {
 
   return (
     <group>
-      <Slab position={[0, -0.1, -depth / 2]} size={[width, 0.2, depth]} color="#3a3f47" />
+      {/* Floor: click it to walk there. */}
+      <mesh
+        position={[0, -0.1, -depth / 2]}
+        onClick={(e) => {
+          const { canMove, activeSchool, walkTo } = useGarageStore.getState()
+          // e.delta is how far the pointer travelled: ignore drag-to-look.
+          if (e.delta < 6 && canMove && !activeSchool) walkTo(clampToRoom(e.point.x, e.point.z))
+        }}
+      >
+        <boxGeometry args={[width, 0.2, depth]} />
+        <meshStandardMaterial color="#3a3f47" roughness={0.8} metalness={0.1} />
+      </mesh>
       <Slab position={[0, height + 0.1, -depth / 2]} size={[width, 0.2, depth]} color="#1c2027" />
       <Slab position={[-width / 2, height / 2, -depth / 2]} size={[0.2, height, depth]} color="#555c66" />
       <Slab position={[width / 2, height / 2, -depth / 2]} size={[0.2, height, depth]} color="#555c66" />
@@ -78,20 +88,6 @@ function ElevatorCab() {
   )
 }
 
-/** Walks the visitor out of the elevator once the doors have mostly opened. */
-function CameraController() {
-  const elapsed = useRef(0)
-
-  useFrame(({ camera }, delta) => {
-    if (useGarageStore.getState().mode === 'INTRO') return
-    elapsed.current += delta
-    if (elapsed.current < DOOR_DELAY_S + 1.4) return
-    camera.position.z = MathUtils.damp(camera.position.z, INSIDE_Z, 1.2, delta)
-  })
-
-  return null
-}
-
 export default function GarageScene() {
   return (
     <Canvas camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 2]}>
@@ -100,7 +96,8 @@ export default function GarageScene() {
       <Room />
       <ElevatorCab />
       <ElevatorDoors />
-      <CameraController />
+      <EducationWall />
+      <PlayerController />
     </Canvas>
   )
 }
