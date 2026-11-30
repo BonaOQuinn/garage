@@ -67,6 +67,16 @@ export default function PlayerController() {
       drag.x = e.clientX
       drag.y = e.clientY
     }
+    // Two-finger touchpad swipes (and mouse wheels) arrive as wheel events: treat
+    // them like dragging the scene, so swiping right turns the view left.
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault() // no page scroll, pinch zoom or swipe-to-go-back over the garage
+      const state = useGarageStore.getState()
+      if (e.ctrlKey || !state.canMove || isBusy(state) || state.quickView) return
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
+      look.current.yaw -= e.deltaX * unit * LOOK_SENSITIVITY
+      look.current.pitch = MathUtils.clamp(look.current.pitch - e.deltaY * unit * LOOK_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
+    }
     const pointerUp = () => {
       drag = null
     }
@@ -75,6 +85,7 @@ export default function PlayerController() {
     window.addEventListener('keyup', keyUp)
     window.addEventListener('blur', release)
     canvas.addEventListener('pointerdown', pointerDown)
+    canvas.addEventListener('wheel', wheel, { passive: false })
     window.addEventListener('pointermove', pointerMove)
     window.addEventListener('pointerup', pointerUp)
     window.addEventListener('pointercancel', pointerUp)
@@ -83,6 +94,7 @@ export default function PlayerController() {
       window.removeEventListener('keyup', keyUp)
       window.removeEventListener('blur', release)
       canvas.removeEventListener('pointerdown', pointerDown)
+      canvas.removeEventListener('wheel', wheel)
       window.removeEventListener('pointermove', pointerMove)
       window.removeEventListener('pointerup', pointerUp)
       window.removeEventListener('pointercancel', pointerUp)
