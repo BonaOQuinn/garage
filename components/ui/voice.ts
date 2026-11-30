@@ -1,16 +1,20 @@
 /**
- * The F.R.I.D.A.Y. voice, picked from the visitor's own browser voices. FRIDAY is
- * Irish, so prefer an Irish English voice, then a British female one, then any
- * English female voice. What visitors hear depends on the voices their device has.
+ * The F.R.I.D.A.Y. voice, picked from the visitor's own browser voices. Bona chose
+ * Chrome's "Google UK English Female"; where a browser lacks it, use the closest
+ * match: another British female voice, then an Irish one, then any English female
+ * voice. What visitors hear depends on the voices their device has.
  */
+const CHOSEN_VOICE = 'Google UK English Female'
+
 const FEMALE = /female|woman|emily|hazel|susan|libby|sonia|maisie|kate|serena|fiona|moira|tessa|zira|aria|jenny|samantha|karen/i
 
 function pickVoice() {
   const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
   return (
+    voices.find((v) => v.name === CHOSEN_VOICE) ??
+    voices.find((v) => v.lang === 'en-GB' && FEMALE.test(v.name)) ??
     voices.find((v) => v.lang === 'en-IE' && FEMALE.test(v.name)) ??
     voices.find((v) => v.lang === 'en-IE') ??
-    voices.find((v) => v.lang === 'en-GB' && FEMALE.test(v.name)) ??
     voices.find((v) => FEMALE.test(v.name)) ??
     null
   )

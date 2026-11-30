@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>F.R.I.D.A.Y. voice picker</title>
+<style>
+  body { margin: 0; background: #041019; color: #d9f7ff; font: 15px/1.5 ui-monospace, Consolas, monospace; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+  h1 { margin: 0 0 4px; font-size: 22px; color: #fff; }
+  p { margin: 4px 0 16px; color: #8fd8ea; }
+  textarea { width: 100%; box-sizing: border-box; background: #062432; color: #fff; border: 1px solid #2aa6c4; padding: 10px; font: inherit; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #12394a; vertical-align: middle; }
+  th { color: #67e8f9; font-weight: normal; font-size: 12px; letter-spacing: .15em; }
+  tr.pick td { background: #0b3446; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border: 1px solid #2aa6c4; border-radius: 99px; margin-left: 4px; color: #a5f3fc; }
+  button { cursor: pointer; background: transparent; color: #a5f3fc; border: 1px solid #2aa6c4; border-radius: 99px; padding: 4px 12px; font: inherit; font-size: 13px; }
+  button:hover { background: #67e8f9; color: #021018; }
+  .muted { color: #5aa9bd; }
+</style>
+</head>
+<body>
+<main>
+  <h1>F.R.I.D.A.Y. voice picker</h1>
+  <p>Press Play to hear each English voice your browser offers. The highlighted row is the one the site picks for you today. Copy the name of your favourite and send it to Claude.</p>
+  <textarea id="text" rows="2">Welcome to Bona's garage. Do you want to enter?</textarea>
+  <table>
+    <thead><tr><th>VOICE</th><th>LANGUAGE</th><th>SOURCE</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="4" class="muted">Loading voices…</td></tr></tbody>
+  </table>
+</main>
+<script>
+  // Same rules the site uses (components/ui/voice.ts), so the highlight matches what visitors on this device hear.
+  const FEMALE = /female|woman|emily|hazel|susan|libby|sonia|maisie|kate|serena|fiona|moira|tessa|zira|aria|jenny|samantha|karen/i
+  function sitePick(voices) {
+    const en = voices.filter((v) => v.lang.startsWith('en'))
+    return en.find((v) => v.name === 'Google UK English Female') ?? en.find((v) => v.lang === 'en-GB' && FEMALE.test(v.name)) ??
+      en.find((v) => v.lang === 'en-IE' && FEMALE.test(v.name)) ?? en.find((v) => v.lang === 'en-IE') ?? en.find((v) => FEMALE.test(v.name)) ?? null
+  }
+  const order = ['en-IE', 'en-GB', 'en-AU', 'en-NZ', 'en-ZA', 'en-IN', 'en-CA', 'en-US']
+  const rank = (v) => { const i = order.indexOf(v.lang); return i < 0 ? order.length : i }
+
+  function play(voice) {
+    speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(document.getElementById('text').value)
+    u.voice = voice
+    u.lang = voice.lang
+    u.rate = 1
+    u.pitch = 1.05
+    speechSynthesis.speak(u)
+  }
+
+  function render() {
+    const voices = speechSynthesis.getVoices()
+    if (!voices.length) return
+    const picked = sitePick(voices)
+    const list = voices.filter((v) => v.lang.startsWith('en')).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+    const rows = document.getElementById('rows')
+    rows.innerHTML = ''
+    for (const v of list) {
+      const tr = document.createElement('tr')
+      if (v === picked) tr.className = 'pick'
+      const tags = (FEMALE.test(v.name) ? '<span class="tag">female</span>' : '') + (v === picked ? '<span class="tag">site pick</span>' : '')
+      tr.innerHTML = `<td>${v.name}${tags}</td><td>${v.lang}</td><td class="muted">${v.localService ? 'on this device' : 'online'}</td><td></td>`
+      const cell = tr.lastElementChild
+      const playBtn = document.createElement('button')
+      playBtn.textContent = 'Play'
+      playBtn.onclick = () => play(v)
+      const copyBtn = document.createElement('button')
+      copyBtn.textContent = 'Copy name'
+      copyBtn.style.marginLeft = '6px'
+      copyBtn.onclick = async () => { await navigator.clipboard.writeText(v.name); copyBtn.textContent = 'Copied' }
+      cell.append(playBtn, copyBtn)
+      rows.append(tr)
+    }
+  }
+  speechSynthesis.addEventListener('voiceschanged', render)
+  render()
+</script>
+</body>
+</html>
