@@ -72,7 +72,7 @@ export default function EngineZones({ bay, active }: { bay: Vector3; active: boo
               if (e.delta < 6) viewPart(zone.id)
             }}
           />
-          <lineSegments geometry={zone.edges} material={zone.line} renderOrder={11} />
+          <lineSegments geometry={zone.edges} material={zone.line} renderOrder={11} raycast={() => null} />
         </group>
       ))}
       {zones.map((zone) => (

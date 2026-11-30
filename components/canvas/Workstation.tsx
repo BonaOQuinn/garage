@@ -4,17 +4,18 @@ import { Box3, Mesh, MeshStandardMaterial, Vector3, type Texture } from 'three'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { useGLTF } from './models'
 import { deskToRoom, WORKSTATION } from './room'
+import ContactHologram, { HOLOGRAM } from './ContactHologram'
 import SectionSign from './SectionSign'
 import { useReflections } from './useReflections'
 
-/** Where the camera goes to look at the screens: just in front of the desk, facing it. */
+/** Where the camera goes when the desk opens: back far enough to see the desk and the whole hologram. */
 export const WORKSTATION_VIEW = (() => {
-  const distance = 1.95
+  const distance = 3.2
   const [x, z] = deskToRoom(-distance, 0)
-  const y = 1.55
-  // Look back along the desk's facing direction, slightly down at the screens.
+  const y = 1.95
+  // Look back along the desk's facing direction, at the hologram's middle.
   const yaw = Math.atan2(-Math.cos(WORKSTATION.facing), Math.sin(WORKSTATION.facing))
-  return { x, y, z, yaw, pitch: Math.atan2(1.2 - y, distance) }
+  return { x, y, z, yaw, pitch: Math.atan2(HOLOGRAM.y - y, distance + HOLOGRAM.x) }
 })()
 
 function Model({ url, height, envMap }: { url: string; height?: number; envMap: Texture }) {
@@ -83,7 +84,9 @@ export default function Workstation() {
         </Suspense>
       </ModelBoundary>
 
-      <SectionSign title="CONTACT" subtitle="SECURE CHANNELS" position={[-0.15, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} lit={lit} />
+      {/* The sign gives way to the hologram while the desk is open. */}
+      {!open && <SectionSign title="CONTACT" subtitle="SECURE CHANNELS" position={[-0.15, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} lit={lit} />}
+      <ContactHologram />
       <mesh position={[-0.55, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.1, 1.45, 1]}>
         <ringGeometry args={[0.95, 1, 64]} />
         <meshBasicMaterial color={lit ? '#ffffff' : '#67e8f9'} toneMapped={false} />

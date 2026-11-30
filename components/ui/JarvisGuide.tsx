@@ -31,8 +31,8 @@ export default function JarvisGuide() {
   )
   const quickView = useGarageStore((s) => s.quickView)
   const activeCar = useGarageStore((s) => s.activeCar)
-  // The car and contact panels sit top-left; on narrower screens move out of their way.
-  const sidePanelOpen = useGarageStore((s) => !!s.activeCar || s.contactOpen)
+  // The car panel sits top-left; on narrower screens move out of their way.
+  const sidePanelOpen = useGarageStore((s) => !!s.activeCar)
   const [shown, setShown] = useState<Topic>(topic)
   const [speaking, setSpeaking] = useState(false)
   const [muted, setMuted] = useState(() => localStorage.getItem(MUTE_KEY) === '1')
