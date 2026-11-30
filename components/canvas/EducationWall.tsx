@@ -86,7 +86,8 @@ function Frame({ school }: { school: School }) {
       onClick={(e) => {
         e.stopPropagation()
         // e.delta is how far the pointer travelled: ignore drag-to-look.
-        if (e.delta < 6 && useGarageStore.getState().canMove) viewSchool(school.id)
+        const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
+        if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) viewSchool(school.id)
       }}
     >
       <mesh position={[0, 0, 0.04]}>

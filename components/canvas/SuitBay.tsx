@@ -1,11 +1,10 @@
 import { useCursor, useGLTF } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Box3, Mesh, MeshStandardMaterial, PMREMGenerator, Vector3, type Texture } from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { Component, Suspense, useMemo, useState, type ReactNode } from 'react'
+import { Box3, Mesh, MeshStandardMaterial, Vector3, type Texture } from 'three'
 import { experience, type Experience } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 import { ROOM } from './room'
+import { useReflections } from './useReflections'
 
 const BAY = { width: 2.2, firstZ: -4, spacing: 2.8 }
 const SUIT_X = -ROOM.width / 2 + 0.75
@@ -20,14 +19,6 @@ export function suitView(id: string) {
   if (index < 0) return null
   const head = PLINTH_HEIGHT + SUIT_HEIGHT * 0.9
   return { x: SUIT_X + 0.75, y: head, z: bayZ(index), yaw: Math.PI / 2, pitch: 0 }
-}
-
-/** Reflections for the metal armour; without them it renders nearly black. */
-function useReflections() {
-  const gl = useThree((s) => s.gl)
-  const target = useMemo(() => new PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04), [gl])
-  useEffect(() => () => target.dispose(), [target])
-  return target.texture
 }
 
 function SuitModel({ suit, envMap }: { suit: Experience['suit']; envMap: Texture }) {
@@ -103,7 +94,8 @@ function Bay({ job, z, envMap }: { job: Experience; z: number; envMap: Texture }
       onClick={(e) => {
         e.stopPropagation()
         // e.delta is how far the pointer travelled: ignore drag-to-look.
-        if (e.delta < 6 && useGarageStore.getState().canMove) viewSuit(job.id)
+        const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
+        if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) viewSuit(job.id)
       }}
     >
       {/* Lit alcove: back panel, two light tubes and a plinth. */}
@@ -130,7 +122,6 @@ function Bay({ job, z, envMap }: { job: Experience; z: number; envMap: Texture }
         <ringGeometry args={[0.5, 0.6, 48]} />
         <meshBasicMaterial color={hovered ? '#ffffff' : '#67e8f9'} toneMapped={false} />
       </mesh>
-      <pointLight position={[SUIT_X + 1, 2.8, z]} intensity={hovered ? 14 : 7} distance={5} color="#cff6ff" />
 
       <group position={[SUIT_X, PLINTH_HEIGHT, z]}>
         <ModelBoundary>
@@ -146,8 +137,11 @@ function Bay({ job, z, envMap }: { job: Experience; z: number; envMap: Texture }
 /** The armour wall: one suit per job, along the left wall. */
 export default function SuitBay() {
   const envMap = useReflections()
+  const middle = (bayZ(0) + bayZ(experience.length - 1)) / 2
   return (
     <group>
+      {/* One light for the whole wall: a light per suit is costly. */}
+      <pointLight position={[SUIT_X + 2, 3.2, middle]} intensity={30} distance={12} color="#cff6ff" />
       {experience.map((job, index) => (
         <Bay key={job.id} job={job} z={bayZ(index)} envMap={envMap} />
       ))}

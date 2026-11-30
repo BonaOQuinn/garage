@@ -5,7 +5,8 @@ import { education } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 import { DOOR_DELAY_S } from './ElevatorDoors'
 import { FRAME_VIEW } from './EducationWall'
-import { clampToRoom, EYE_HEIGHT } from './room'
+import { carViews } from './CarBay'
+import { clampToRoom, EYE_HEIGHT, isBlocked } from './room'
 import { suitView } from './SuitBay'
 
 const INSIDE_Z = -2.5
@@ -42,8 +43,8 @@ export default function PlayerController() {
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
     }
     const pointerMove = (e: PointerEvent) => {
-      const { canMove, activeSchool, activeSuit } = useGarageStore.getState()
-      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool || activeSuit) return
+      const { canMove, activeSchool, activeSuit, activeCar } = useGarageStore.getState()
+      if (!drag || drag.id !== e.pointerId || !canMove || activeSchool || activeSuit || activeCar) return
       // Drag the scene: pulling right turns the view left.
       look.current.yaw += (e.clientX - drag.x) * LOOK_SENSITIVITY
       look.current.pitch = MathUtils.clamp(
@@ -78,7 +79,7 @@ export default function PlayerController() {
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05)
-    const { mode, canMove, activeSchool, activeSuit, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
+    const { mode, canMove, activeSchool, activeSuit, activeCar, walkTarget, allowMovement, walkTo } = useGarageStore.getState()
     const position = camera.position
     if (mode === 'INTRO') return
 
@@ -92,7 +93,9 @@ export default function PlayerController() {
     }
 
     const school = education.find((s) => s.id === activeSchool)
-    const focus = activeSuit
+    const focus = activeCar
+      ? carViews.get(activeCar)
+      : activeSuit
       ? suitView(activeSuit)
       : school && { ...FRAME_VIEW, y: EYE_HEIGHT, z: school.wallZ }
     let height = EYE_HEIGHT
@@ -132,9 +135,12 @@ export default function PlayerController() {
       }
 
       if (dx || dz) {
+        // Slide along cars and stands instead of walking through them.
         const [x, z] = clampToRoom(position.x + dx, position.z + dz)
-        position.x = x
-        position.z = z
+        if (!isBlocked(x, z)) position.set(x, position.y, z)
+        else if (!isBlocked(x, position.z)) position.x = x
+        else if (!isBlocked(position.x, z)) position.z = z
+        else if (walkTarget) walkTo(null)
       }
     }
 

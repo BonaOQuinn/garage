@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { DoubleSide } from 'three'
 import { useGarageStore } from '../../store/useGarageStore'
+import CarBay from './CarBay'
 import EducationWall from './EducationWall'
 import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
 import PlayerController from './PlayerController'
@@ -31,9 +32,9 @@ function Room() {
       <mesh
         position={[0, -0.1, -depth / 2]}
         onClick={(e) => {
-          const { canMove, activeSchool, activeSuit, walkTo } = useGarageStore.getState()
+          const { canMove, activeSchool, activeSuit, activeCar, walkTo } = useGarageStore.getState()
           // e.delta is how far the pointer travelled: ignore drag-to-look.
-          if (e.delta < 6 && canMove && !activeSchool && !activeSuit) walkTo(clampToRoom(e.point.x, e.point.z))
+          if (e.delta < 6 && canMove && !activeSchool && !activeSuit && !activeCar) walkTo(clampToRoom(e.point.x, e.point.z))
         }}
       >
         <boxGeometry args={[width, 0.2, depth]} />
@@ -66,9 +67,10 @@ function Room() {
           <meshBasicMaterial color="#dff6ff" />
         </mesh>
       ))}
-      {[-4, -9, -13].flatMap((z) =>
+      {/* Each light costs every pixel, so keep the count low. */}
+      {[-4, -11, -18].flatMap((z) =>
         [-3.5, 3.5].map((x) => (
-          <pointLight key={`${x},${z}`} position={[x, height - 0.5, z]} intensity={35} color="#e8f4ff" />
+          <pointLight key={`${x},${z}`} position={[x, height - 0.5, z]} intensity={50} color="#e8f4ff" />
         )),
       )}
     </group>
@@ -91,7 +93,7 @@ function ElevatorCab() {
 
 export default function GarageScene() {
   return (
-    <Canvas camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 2]}>
+    <Canvas camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#05070a']} />
       <hemisphereLight args={['#cfe8ff', '#404040', 1.4]} />
       <Room />
@@ -99,6 +101,7 @@ export default function GarageScene() {
       <ElevatorDoors />
       <EducationWall />
       <SuitBay />
+      <CarBay />
       <PlayerController />
     </Canvas>
   )
