@@ -32,7 +32,7 @@ function useSchoolTexture({ name, logo, accent }: School) {
   useEffect(() => {
     const context = canvas.getContext('2d')!
     const paint = (image?: HTMLImageElement) => {
-      context.fillStyle = '#f4f1ea'
+      context.fillStyle = '#ffffff'
       context.fillRect(0, 0, 1024, 768)
       context.fillStyle = accent
       context.fillRect(0, 600, 1024, 168)

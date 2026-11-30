@@ -1,7 +1,7 @@
 export interface School {
   id: string
   name: string
-  /** Transparent PNG under public/. The frame shows the name until the file exists. */
+  /** Image under public/. The frame shows the name until the file exists. */
   logo: string
   accent: string
   /** Where the frame hangs along the right wall (metres from the elevator, negative). */
@@ -19,9 +19,9 @@ export const education: School[] = [
     logo: '/images/sdsu.png',
     accent: '#c41230',
     wallZ: -6,
-    degree: '',
-    dates: '',
-    highlights: [],
+    degree: 'B.S. Computer Science, Math Minor',
+    dates: '2025 – 2027 · Expected graduation May 2027',
+    highlights: ['GPA: 3.5'],
   },
   {
     id: 'grossmont',
@@ -29,8 +29,8 @@ export const education: School[] = [
     logo: '/images/grossmont.png',
     accent: '#00704a',
     wallZ: -9.5,
-    degree: '',
-    dates: '',
-    highlights: [],
+    degree: 'A.S. Computer Science',
+    dates: 'Graduated May 2025',
+    highlights: ["Vice President's List, Fall 2022"],
   },
 ]
