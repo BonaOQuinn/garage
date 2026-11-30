@@ -20,6 +20,8 @@ interface GarageState {
   zone: GarageZone
   /** True while the plain 2D overview is open. */
   quickView: boolean
+  /** Share of the garage's 3D files downloaded, from 0 to 1. */
+  loadProgress: number
   activePart: EnginePart | null
   setMode: (mode: GarageMode) => void
   allowMovement: () => void
@@ -29,6 +31,7 @@ interface GarageState {
   viewCar: (id: string | null) => void
   setZone: (zone: GarageZone) => void
   setQuickView: (open: boolean) => void
+  setLoadProgress: (progress: number) => void
   viewPart: (part: EnginePart | null) => void
 }
 
@@ -42,6 +45,7 @@ export const useGarageStore = create<GarageState>()((set) => ({
   activePart: null,
   zone: 'entrance',
   quickView: false,
+  loadProgress: 0,
   setMode: (mode) => set({ mode }),
   allowMovement: () => set({ canMove: true }),
   walkTo: (walkTarget) => set({ walkTarget }),
@@ -51,5 +55,6 @@ export const useGarageStore = create<GarageState>()((set) => ({
   viewPart: (activePart) => set({ activePart }),
   setZone: (zone) => set({ zone }),
   setQuickView: (quickView) => set({ quickView }),
+  setLoadProgress: (loadProgress) => set({ loadProgress }),
   viewSuit: (activeSuit) => set({ activeSuit, mode: activeSuit ? 'SUIT_HUD' : 'EXPLORE', walkTarget: null }),
 }))

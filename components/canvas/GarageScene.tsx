@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
+import { useEffect } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { DoubleSide } from 'three'
+import { DefaultLoadingManager, DoubleSide } from 'three'
 import { useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
@@ -92,7 +93,21 @@ function ElevatorCab() {
   )
 }
 
+/** Reports model download progress to the intro screen. */
+function useLoadProgress() {
+  useEffect(() => {
+    const { setLoadProgress } = useGarageStore.getState()
+    DefaultLoadingManager.onProgress = (_url, loaded, total) => setLoadProgress(total ? loaded / total : 0)
+    DefaultLoadingManager.onLoad = () => setLoadProgress(1)
+    return () => {
+      DefaultLoadingManager.onProgress = () => {}
+      DefaultLoadingManager.onLoad = () => {}
+    }
+  }, [])
+}
+
 export default function GarageScene() {
+  useLoadProgress()
   return (
     <Canvas camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#05070a']} />

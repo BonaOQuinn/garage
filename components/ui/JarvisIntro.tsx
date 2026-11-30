@@ -75,6 +75,7 @@ function useGreetingVoice() {
 function IntroScreen() {
   const setMode = useGarageStore((s) => s.setMode)
   const setQuickView = useGarageStore((s) => s.setQuickView)
+  const progress = useGarageStore((s) => s.loadProgress)
   const { speaking, beat, blocked, speak, stop } = useGreetingVoice()
 
   useEffect(() => {
@@ -116,6 +117,9 @@ function IntroScreen() {
       >
         Yes
       </button>
+      <p className="relative text-[11px] tracking-widest text-cyan-400/70 uppercase" aria-live="polite">
+        {progress < 1 ? `Powering up the garage: ${Math.round(progress * 100)}%` : 'Garage online'}
+      </p>
       <button
         type="button"
         onClick={() => {

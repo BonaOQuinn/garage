@@ -1,9 +1,10 @@
-import { Html, useGLTF } from '@react-three/drei'
+import { Html } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useMemo, useState } from 'react'
 import { Box3, Color, Group, Mesh, MeshStandardMaterial, Vector3, type Object3D, type Texture } from 'three'
 import { enginePartInfo, type EnginePart } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
+import { useGLTF } from './models'
 
 const ENGINE_URL = '/models/6_cylinder_turbo-engine.glb'
 

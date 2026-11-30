@@ -1,8 +1,9 @@
-import { useCursor, useGLTF } from '@react-three/drei'
+import { useCursor } from '@react-three/drei'
 import { Component, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Box3, Mesh, MeshStandardMaterial, Vector3, type Texture } from 'three'
 import { experience, type Experience } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
+import { useGLTF } from './models'
 import { ROOM } from './room'
 import { useReflections } from './useReflections'
 
