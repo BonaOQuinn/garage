@@ -24,6 +24,10 @@ interface GarageState {
   quickView: boolean
   /** Share of the garage's 3D files downloaded, from 0 to 1. */
   loadProgress: number
+  /** Share of the garage's shaders prepared in the background, from 0 to 1. */
+  warmProgress: number
+  /** True once everything is downloaded and prepared, so entering will not stall. */
+  sceneReady: boolean
   activePart: EnginePart | null
   setMode: (mode: GarageMode) => void
   allowMovement: () => void
@@ -35,6 +39,8 @@ interface GarageState {
   viewContact: (open: boolean) => void
   setQuickView: (open: boolean) => void
   setLoadProgress: (progress: number) => void
+  setWarmProgress: (progress: number) => void
+  setSceneReady: () => void
   viewPart: (part: EnginePart | null) => void
 }
 
@@ -50,6 +56,8 @@ export const useGarageStore = create<GarageState>()((set) => ({
   contactOpen: false,
   quickView: false,
   loadProgress: 0,
+  warmProgress: 0,
+  sceneReady: false,
   setMode: (mode) => set({ mode }),
   allowMovement: () => set({ canMove: true }),
   walkTo: (walkTarget) => set({ walkTarget }),
@@ -61,6 +69,8 @@ export const useGarageStore = create<GarageState>()((set) => ({
   viewContact: (contactOpen) => set({ contactOpen, walkTarget: null }),
   setQuickView: (quickView) => set({ quickView }),
   setLoadProgress: (loadProgress) => set({ loadProgress }),
+  setWarmProgress: (warmProgress) => set({ warmProgress }),
+  setSceneReady: () => set({ sceneReady: true, warmProgress: 1 }),
   viewSuit: (activeSuit) => set({ activeSuit, mode: activeSuit ? 'SUIT_HUD' : 'EXPLORE', walkTarget: null }),
 }))
 

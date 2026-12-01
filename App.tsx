@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useGarageStore } from './store/useGarageStore'
+import CalibratingNotice from './components/ui/CalibratingNotice'
 import CarPartPanel from './components/ui/CarPartPanel'
 import ContactLinksA11y from './components/ui/ContactLinksA11y'
 import ControlsHint from './components/ui/ControlsHint'
@@ -49,6 +50,7 @@ export default function App() {
       <QuickViewButton />
       <QuickView />
       <JarvisIntro />
+      <CalibratingNotice />
     </main>
   )
 }

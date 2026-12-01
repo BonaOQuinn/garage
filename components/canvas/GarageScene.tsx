@@ -1,7 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { DefaultLoadingManager, DoubleSide, Mesh, type Texture } from 'three'
+import { DefaultLoadingManager, DoubleSide, Mesh, WebGLRenderTarget, type Texture } from 'three'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
@@ -114,35 +114,58 @@ function useLoadProgress() {
 const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'] as const
 
 /**
- * Once everything has downloaded, prepares the garage while the intro is still up:
- * compiles shaders one mesh per frame (in parallel where the browser supports it),
- * then uploads textures a couple per frame. Clicking Yes then starts without a stall.
+ * Once everything has downloaded, prepares the garage while the intro is still up,
+ * so entering does not stall: compiles every shader, then uploads every texture.
+ *
+ * The glow effect draws the scene into an off-screen image with tone mapping off,
+ * and the browser treats that as a different version of each shader. Compiling
+ * against an off-screen target makes these the versions actually used, instead of
+ * leaving them all to compile (for seconds, on Windows) at the first real frame.
  */
 function Warmup() {
-  const gl = useThree((s) => s.gl)
-  const scene = useThree((s) => s.scene)
-  const camera = useThree((s) => s.camera)
-  const advance = useThree((s) => s.advance)
+  const get = useThree((s) => s.get)
   const loaded = useGarageStore((s) => s.loadProgress >= 1)
   const started = useRef(false)
+  const unmounted = useRef(false)
+  useEffect(
+    () => () => {
+      unmounted.current = true
+    },
+    [],
+  )
 
+  // Runs once, to the end: clicking Yes mid-way must not cancel it.
   useEffect(() => {
     if (!loaded || started.current) return
     started.current = true
-    let cancelled = false
+    const { gl, scene, camera, advance } = get()
+    const { setWarmProgress, setSceneReady } = useGarageStore.getState()
     const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    // Never hold the visitor back for long, even if a step misbehaves.
+    const giveUp = setTimeout(setSceneReady, 20000)
+    const stop = () => unmounted.current
+
     void (async () => {
-      // Compile one mesh per frame, so no single step can freeze the intro animation.
-      // Meshes that share a shader reuse it, so most of these steps are instant.
       const meshes: Mesh[] = []
       scene.traverse((object) => {
         if (object instanceof Mesh) meshes.push(object)
       })
-      for (const mesh of meshes) {
-        if (cancelled) return
-        await gl.compileAsync(mesh, camera, scene)
+      const target = new WebGLRenderTarget(1, 1)
+      // Batches of meshes per frame: most share a shader and reuse it instantly, and
+      // the browser compiles new ones in parallel where it supports that.
+      const BATCH = 12
+      for (let i = 0; i < meshes.length; i += BATCH) {
+        if (stop()) return
+        const previous = gl.getRenderTarget()
+        gl.setRenderTarget(target)
+        const pending = meshes.slice(i, i + BATCH).map((mesh) => gl.compileAsync(mesh, camera, scene))
+        gl.setRenderTarget(previous)
+        await Promise.all(pending)
+        setWarmProgress(Math.min(0.9, ((i + BATCH) / meshes.length) * 0.9))
         await nextFrame()
       }
+      target.dispose()
+
       const textures = new Set<Texture>()
       meshes.forEach((object) => {
         for (const material of [object.material].flat())
@@ -152,25 +175,25 @@ function Warmup() {
           }
       })
       for (const [i, texture] of [...textures].entries()) {
-        if (cancelled) return
+        if (stop()) return
         gl.initTexture(texture)
-        if (i % 2 === 1) await nextFrame()
+        if (i % 4 === 3) await nextFrame()
       }
-      // One hidden frame readies the glow pass too; the intro still covers the canvas.
-      if (!cancelled && useGarageStore.getState().mode === 'INTRO') advance(performance.now())
+      // One frame, hidden behind the intro, readies the glow pass itself.
+      if (!stop() && useGarageStore.getState().mode === 'INTRO') advance(performance.now())
+      clearTimeout(giveUp)
+      if (!stop()) setSceneReady()
     })()
-    return () => {
-      cancelled = true
-    }
-  }, [loaded, gl, scene, camera, advance])
+  }, [loaded, get])
 
   return null
 }
 
 export default function GarageScene() {
   useLoadProgress()
-  // Draw nothing while the intro covers the canvas; models still load meanwhile.
-  const frameloop = useGarageStore((s) => (s.mode === 'INTRO' ? 'never' : 'always'))
+  // Draw nothing while the intro covers the canvas, or until the garage is prepared;
+  // models still load and shaders still compile meanwhile.
+  const frameloop = useGarageStore((s) => (s.mode === 'INTRO' || !s.sceneReady ? 'never' : 'always'))
   return (
     <Canvas frameloop={frameloop} camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#05070a']} />
