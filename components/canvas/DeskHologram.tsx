@@ -13,7 +13,7 @@ import {
   type Group,
   type Texture,
 } from 'three'
-import { about, contact } from '../../data/portfolioData'
+import { about, contact, quote, resume } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 
 /** Where the cube floats, in the desk's own layout (screens facing -x), and its edge length in metres. */
@@ -25,6 +25,17 @@ const CYAN = '#67e8f9'
 const QUARTER = Math.PI / 2
 const PHOTO_SECONDS = 2
 const FADE_SECONDS = 0.4
+
+/** The cube's sides, in the order turning right reaches them. */
+const FACES = ['About', 'Resume', 'Contact', 'Quote'] as const
+const faceAt = (index: number) => FACES[((index % 4) + 4) % 4]
+
+function downloadPdf(url: string) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'Bona_OQuinn_Resume.pdf'
+  link.click()
+}
 
 /** Draws onto a canvas and returns it as a texture. */
 function textTexture(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -260,6 +271,79 @@ function ContactFace() {
   )
 }
 
+/** A picture of the resume's first page, framed. */
+function ResumePreview({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
+  const texture = useMemo(() => {
+    const t = new TextureLoader().load(resume.preview)
+    t.colorSpace = SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }, [])
+  useEffect(() => () => texture.dispose(), [texture])
+  const frame = useMemo(() => new EdgesGeometry(new PlaneGeometry(width, height)), [width, height])
+  return (
+    <group position={[x, y, 0.01]}>
+      <mesh>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial map={texture} transparent toneMapped={false} depthWrite={false} />
+      </mesh>
+      <lineSegments geometry={frame} position={[0, 0, 0.002]} raycast={() => null}>
+        <lineBasicMaterial color={CYAN} toneMapped={false} />
+      </lineSegments>
+    </group>
+  )
+}
+
+function ResumeFace() {
+  const textures = useMemo(
+    () => ({
+      header: headerTexture('RESUME', "Bona O'Quinn", 'Computer Science · SDSU'),
+      notes: textTexture(680, 300, (c) => {
+        c.textBaseline = 'top'
+        c.font = '40px "Segoe UI", system-ui, sans-serif'
+        resume.highlights.forEach((line, i) => {
+          c.fillStyle = CYAN
+          c.fillRect(6, 22 + i * 92, 12, 12)
+          c.fillStyle = '#e0fbff'
+          for (const [j, part] of wrap(c, line, 630).entries()) c.fillText(part, 34, 8 + i * 92 + j * 46)
+        })
+      }),
+    }),
+    [],
+  )
+  const columnX = 0.32
+  return (
+    <>
+      <TextPanel texture={textures.header} y={HALF - 0.25} width={1.34} height={0.34} />
+      <ResumePreview x={-HALF + 0.08 + 0.28} y={-0.17} width={0.56} height={0.725} />
+      <TextPanel texture={textures.notes} x={columnX} y={0.02} width={0.68} height={0.3} />
+      <HoloRow x={columnX} y={-0.27} width={0.68} height={0.17} label="Open resume" detail="PDF ↗" onPress={() => window.open(resume.pdf, '_blank', 'noopener,noreferrer')} />
+      <HoloRow x={columnX} y={-0.49} width={0.68} height={0.17} label="Download" detail="PDF ↓" onPress={() => downloadPdf(resume.pdf)} />
+    </>
+  )
+}
+
+function QuoteFace() {
+  const texture = useMemo(
+    () =>
+      textTexture(1340, 1340, (c) => {
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.font = 'bold 128px monospace'
+        c.shadowColor = 'rgba(103,232,249,0.9)'
+        c.shadowBlur = 28
+        quote.forEach((line, i) => {
+          c.fillStyle = i === quote.length - 1 ? '#ffffff' : '#a5f3fc'
+          c.fillText(line, 670, 670 + (i - (quote.length - 1) / 2) * 190)
+        })
+      }),
+    [],
+  )
+  return <TextPanel texture={texture} y={0} width={1.34} height={1.34} />
+}
+
+const FACE_CONTENT = { About: AboutFace, Resume: ResumeFace, Contact: ContactFace, Quote: QuoteFace }
+
 /** One side of the cube: a dark glass panel with an outline, and its content. */
 function Face({ index, onGrab }: { index: number; onGrab: (e: ThreeEvent<PointerEvent>) => void }) {
   const angle = index * QUARTER
@@ -274,13 +358,16 @@ function Face({ index, onGrab }: { index: number; onGrab: (e: ThreeEvent<Pointer
       <lineSegments geometry={outline} raycast={() => null}>
         <lineBasicMaterial color={CYAN} toneMapped={false} />
       </lineSegments>
-      {index % 2 === 0 ? <AboutFace /> : <ContactFace />}
+      {(() => {
+        const Content = FACE_CONTENT[faceAt(index)]
+        return <Content />
+      })()}
     </group>
   )
 }
 
 /**
- * The desk's hologram: a cube whose sides alternate About and Contact. Drag it,
+ * The desk's hologram: a cube with About, Resume, Contact and Quote sides. Drag it,
  * use the arrows under it or the arrow keys to turn it; it snaps to a face.
  */
 export default function DeskHologram() {
@@ -338,7 +425,6 @@ export default function DeskHologram() {
   })
 
   if (!open) return null
-  const showing = ((face % 4) + 4) % 2 === 0 ? 'About' : 'Contact'
   const controlsY = -HALF - 0.17
 
   return (
@@ -355,7 +441,7 @@ export default function DeskHologram() {
         {/* Controls stay facing the visitor while the cube turns above them. */}
         <group position={[0, controlsY, HALF]}>
           <HoloRow x={-0.5} y={0} width={0.24} height={0.16} label="◀" onPress={() => setFace((f) => f - 1)} />
-          <HoloRow x={0} y={0} width={0.6} height={0.16} label={`Show ${showing === 'About' ? 'contact' : 'about'}`} onPress={() => setFace((f) => f + 1)} />
+          <HoloRow x={0} y={0} width={0.6} height={0.16} label={`Next: ${faceAt(face + 1)}`} onPress={() => setFace((f) => f + 1)} />
           <HoloRow x={0.5} y={0} width={0.24} height={0.16} label="▶" onPress={() => setFace((f) => f + 1)} />
           <HoloRow x={0} y={-0.21} width={0.42} height={0.14} label="Log off" onPress={() => viewContact(false)} />
         </group>

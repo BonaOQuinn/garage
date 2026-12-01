@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, type ReactNode } from 'react'
-import { about, contact, credits, education, experience, projects } from '../../data/portfolioData'
+import { about, contact, credits, education, experience, projects, quote, resume } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -106,6 +106,15 @@ export default function QuickView() {
                       {p}
                     </p>
                   ))}
+                  <p className="mt-3 font-bold text-cyan-200">{quote.join(' ')}</p>
+                  <a
+                    href={resume.pdf}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-block rounded-full border border-cyan-300 px-4 py-1.5 text-sm hover:bg-cyan-300 hover:text-black"
+                  >
+                    Resume (PDF) ↗
+                  </a>
                 </div>
               </article>
             </Section>

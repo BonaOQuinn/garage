@@ -1,4 +1,4 @@
-import { about, contact } from '../../data/portfolioData'
+import { about, contact, quote, resume } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
 
 /**
@@ -19,7 +19,11 @@ export default function ContactLinksA11y() {
         {about.paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        <p>{quote.join(' ')}</p>
       </div>
+      <a href={resume.pdf} target="_blank" rel="noreferrer" className={focusable}>
+        Resume (PDF)
+      </a>
       {contact.map((link) => (
         <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className={focusable}>
           {link.label}: {link.handle}

@@ -252,9 +252,21 @@ export const about = {
   name: "I'm Bona O'Quinn",
   tagline: 'I am a creator and collaborator',
   paragraphs: [
-    "Self-starter. I thrive in intimate settings, because that's when I feel most inspired and most motivated: around like-minded entrepreneurs with a startup mindset.",
-    "I'm also a musician. I love playing the guitar and performing.",
+    "Self-starter. I thrive in intimate settings, because that's when I feel most inspired and most motivated: around like-minded entrepreneurs.",
+    "Beyond my career, I'm a musician. I love playing guitar, performing, and enjoying my life for what it is.",
+    'Thanks for taking the time to read :>]',
   ],
   /** Shown in turn, two seconds each. */
   photos: ['/images/about/bona-1.jpg', '/images/about/bona-2.jpg', '/images/about/bona-3.jpg', '/images/about/bona-4.jpg'],
 }
+
+/** The Resume face of the desk cube. */
+export const resume = {
+  pdf: '/resume/Bona_OQuinn_Resume.pdf',
+  /** Picture of page 1, shown on the cube. */
+  preview: '/images/resume-preview.jpg',
+  highlights: ['B.S. Computer Science, SDSU (2027)', 'Full stack, AI and systems projects', 'Two pages, PDF'],
+}
+
+/** The Quote face of the desk cube, one line per row. */
+export const quote = ['{ Preparation', '+ Opportunity', '= Success }']

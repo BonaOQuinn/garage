@@ -18,7 +18,7 @@ const LINES: Record<Topic, string> = {
   car: 'The engine block is the overview, the battery the motivation, the turbo the tech stack, and the ECU links to the code.',
   school: 'Academic records retrieved. Press Escape when you are done.',
   contact: "This is Bona's control desk. Click it to meet Bona or open a secure channel.",
-  terminal: "Bona's file is open. Turn the cube for his story or his secure channels.",
+  terminal: "Bona's file is open. Turn the cube for his story, his resume and his secure channels.",
 }
 
 const MUTE_KEY = 'jarvis-guide-muted'
