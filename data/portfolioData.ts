@@ -56,7 +56,7 @@ export const experience: Experience[] = [
     title: 'Backend Engineer (Intern)',
     dates: 'Sep 2026 - Present',
     overview:
-      'An unpaid Fall 2026 internship: my AI club team was brought on by Cohyric, which automates change orders for construction and landscaping companies. The goal of the system we are building is to cut the time between a change order request and the general contractor approving or denying it, because that delay feeds directly into cost overruns.',
+      'A Fall 2026 internship: my AI club team was brought on by Cohyric, which automates change orders for construction and landscaping companies. The goal of the system we are building is to cut the time between a change order request and the general contractor approving or denying it, because that delay feeds directly into cost overruns.',
     role: [
       'Developing a React Native and FastAPI app for contractors to document work changes with photos, route them to the office, and request client approval.',
       'Built backend endpoints for photo submission, office review, and approval decisions.',
