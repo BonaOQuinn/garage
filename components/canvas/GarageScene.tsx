@@ -1,7 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { DefaultLoadingManager, DoubleSide, Mesh, WebGLRenderTarget, type Texture } from 'three'
+import { DefaultLoadingManager, DoubleSide, Mesh, SRGBColorSpace, TextureLoader, WebGLRenderTarget, type Texture } from 'three'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
@@ -21,6 +21,31 @@ function Slab({ position, size, color }: { position: Vec3; size: Vec3; color: st
     <mesh position={position}>
       <boxGeometry args={size} />
       <meshStandardMaterial color={color} roughness={0.8} metalness={0.1} side={DoubleSide} />
+    </mesh>
+  )
+}
+
+/**
+ * The view out of the back wall: a racetrack at dusk, framed window and all, behind
+ * the cars. It keeps the image's 2.7:1 shape and stands on the floor, which puts the
+ * far bend about 1.5 m up, just above the car roofs from eye height. It is unlit, so
+ * it reads as daylight outside rather than a poster lit by the garage lights.
+ */
+const BACK_WINDOW = { url: '/images/back-window.webp', width: 11, aspect: 2000 / 740 }
+
+function BackWindow() {
+  const texture = useMemo(() => {
+    const t = new TextureLoader().load(BACK_WINDOW.url)
+    t.colorSpace = SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }, [])
+  useEffect(() => () => texture.dispose(), [texture])
+  const height = BACK_WINDOW.width / BACK_WINDOW.aspect
+  return (
+    <mesh position={[0, height / 2 + 0.02, -ROOM.depth + 0.11]}>
+      <planeGeometry args={[BACK_WINDOW.width, height]} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
   )
 }
@@ -48,6 +73,8 @@ function Room() {
       <Slab position={[-width / 2, height / 2, -depth / 2]} size={[0.2, height, depth]} color="#555c66" />
       <Slab position={[width / 2, height / 2, -depth / 2]} size={[0.2, height, depth]} color="#555c66" />
       <Slab position={[0, height / 2, -depth]} size={[width, height, 0.2]} color="#4a515b" />
+
+      <BackWindow />
 
       {/* Elevator wall, built around the doorway. */}
       {[-1, 1].map((side) => (

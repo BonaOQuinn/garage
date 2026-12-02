@@ -253,7 +253,7 @@ export default function CarBay() {
   return (
     <group>
       {/* Hangs over the front of the car row, facing the elevator. */}
-      <SectionSign title="PROJECTS" subtitle="CAR BAY // BUILDS" position={[0, 3.7, CAR_ROW.z + CAR_ROW.length / 2 + 0.4]} width={3.6} />
+      <SectionSign title="PROJECTS" subtitle="CAR BAY // BUILDS" position={[0, 4.3, CAR_ROW.z + CAR_ROW.length / 2 + 0.4]} width={3.6} />
       {projects.map((project, index) => (
         <Car key={project.id} project={project} index={index} envMap={envMap} />
       ))}
