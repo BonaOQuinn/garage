@@ -15,6 +15,9 @@ public/models/*
 !public/models/6_cylinder_turbo-engine.glb
 !public/models/monitoring_station.glb
 !public/models/chair.glb
+!public/models/guitar_rock_electric_tlou_part_ii.glb
+!public/models/guitar_jazz_electric_tlou_part_ii.glb
+!public/models/guitar_nylon_stringed_tlou_part_ii.glb
 
 .vercel
 tools/

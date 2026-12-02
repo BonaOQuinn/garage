@@ -7,6 +7,8 @@ import { EYE_HEIGHT, ROOM } from './room'
 
 const FRAME = { width: 2, height: 1.5, y: 2.1 }
 const WALL_X = ROOM.width / 2 - 0.1
+/** The education wall's surface, shared with the guitars hung beside the frames. */
+export const EDUCATION_WALL_X = WALL_X
 const VIEW_DISTANCE = 2.8
 
 /** Where the camera goes to look at a frame on the right wall. */

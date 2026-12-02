@@ -6,6 +6,7 @@ import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
 import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
+import GuitarWall from './GuitarWall'
 import PlayerController from './PlayerController'
 import { clampToRoom, EYE_HEIGHT, ROOM } from './room'
 import SuitBay from './SuitBay'
@@ -202,6 +203,7 @@ export default function GarageScene() {
       <ElevatorCab />
       <ElevatorDoors />
       <EducationWall />
+      <GuitarWall />
       <SuitBay />
       <CarBay />
       <Workstation />

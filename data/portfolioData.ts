@@ -21,7 +21,7 @@ export const education: School[] = [
     wallZ: -6,
     degree: 'B.S. Computer Science, Math Minor',
     dates: '2025 – 2027 · Expected graduation May 2027',
-    highlights: ['GPA: 3.5'],
+    highlights: ['GPA: 3.5', 'Teaching assistant for CS 577: Principles of Data Science', 'Media outreach chair for AztecHacks 2027'],
   },
   {
     id: 'grossmont',
@@ -237,6 +237,9 @@ export const credits: { title: string; author: string; license: string; url: str
   { title: '1970 Dodge Charger R/T Fast And Furious Edition', author: 'OUTPISTON', license: 'CC BY-NC-SA 4.0', url: 'https://sketchfab.com/3d-models/1970-dodge-charger-rt-fast-and-furious-edition-fd195aaa9dad4aefbace532050b7fca6' },
   { title: 'Monitoring Station', author: 'PolyPhantom', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/monitoring-station-ff50a8fa75d248ad8580b5e895ecd3d5' },
   { title: 'Chair', author: 'PolyPhantom', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/chair-f9576f11ef0f42abb5562037eccac15d' },
+  { title: 'Guitar Rock Electric (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-rock-electric-tlou-part-ii-51c73bdc4ec4429e9644bbfbd68c3412' },
+  { title: 'Guitar Jazz Electric (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-jazz-electric-tlou-part-ii-905642bf563c481eb33e44f798128054' },
+  { title: 'Guitar Nylon Stringed (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-nylon-stringed-tlou-part-ii-4d9264ddb2584405b26c3e1d03926f6c' },
   { title: '6 cylinder turbo-engine', author: 'La_Grekula', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/6-cylinder-turbo-engine-53d65ac13e474b4b97d93e7f64635c9f' },
 ]
 
