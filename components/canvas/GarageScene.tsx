@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { DefaultLoadingManager, DoubleSide, Mesh, SRGBColorSpace, TextureLoader, WebGLRenderTarget, type Texture } from 'three'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
+import { isTouchDevice } from '../ui/touchInput'
 import CarBay from './CarBay'
 import EducationWall from './EducationWall'
 import ElevatorDoors, { DOOR_HEIGHT, DOOR_WIDTH } from './ElevatorDoors'
@@ -185,7 +186,8 @@ function Warmup() {
       for (let i = 0; i < meshes.length; i += BATCH) {
         if (stop()) return
         const previous = gl.getRenderTarget()
-        gl.setRenderTarget(target)
+        // Phones have no glow pass, so they draw straight to the screen; match that.
+        if (!isTouchDevice) gl.setRenderTarget(target)
         const pending = meshes.slice(i, i + BATCH).map((mesh) => gl.compileAsync(mesh, camera, scene))
         gl.setRenderTarget(previous)
         await Promise.all(pending)
@@ -223,7 +225,7 @@ export default function GarageScene() {
   // models still load and shaders still compile meanwhile.
   const frameloop = useGarageStore((s) => (s.mode === 'INTRO' || !s.sceneReady ? 'never' : 'always'))
   return (
-    <Canvas frameloop={frameloop} camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={[1, 1.5]}>
+    <Canvas flat={isTouchDevice} frameloop={frameloop} camera={{ position: [0, EYE_HEIGHT, START_Z], rotation: [0, 0, 0], fov: 65 }} dpr={isTouchDevice ? 1 : [1, 1.5]}>
       <color attach="background" args={['#05070a']} />
       <hemisphereLight args={['#cfe8ff', '#404040', 1.4]} />
       <Room />
@@ -236,10 +238,15 @@ export default function GarageScene() {
       <Workstation />
       <PlayerController />
       <Warmup />
-      {/* Soft glow on the light strips, suit tubes, rings and hologram zones: only near-white, untoned colours bloom. */}
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.7} />
-      </EffectComposer>
+      {/* Phones skip the glow pass and render at base resolution: both cost the most on a phone GPU. */}
+      {!isTouchDevice && (
+        <>
+        {/* Soft glow on the light strips, suit tubes, rings and hologram zones: only near-white, untoned colours bloom. */}
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.7} />
+        </EffectComposer>
+        </>
+      )}
     </Canvas>
   )
 }

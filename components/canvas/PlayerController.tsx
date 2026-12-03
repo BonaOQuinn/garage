@@ -6,6 +6,7 @@ import { isBusy, useGarageStore } from '../../store/useGarageStore'
 import { DOOR_DELAY_S } from './ElevatorDoors'
 import { FRAME_VIEW } from './EducationWall'
 import type { GarageZone } from '../../store/useGarageStore'
+import { joystick } from '../ui/touchInput'
 import { carViews } from './CarBay'
 import { clampToRoom, EYE_HEIGHT, isBlocked, WORKSTATION } from './room'
 import { suitView } from './SuitBay'
@@ -137,15 +138,23 @@ export default function PlayerController() {
       height = focus.y
     } else {
       const held = keys.current
-      const forward = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'))
-      const strafe = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'))
+      let forward = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'))
+      let strafe = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'))
+      // Arrow keys walk at full speed; the phone joystick walks as fast as it is pushed.
+      let speed = forward || strafe ? 1 : 0
+      if (!speed) {
+        forward = -joystick.y
+        strafe = joystick.x
+        const push = Math.hypot(forward, strafe)
+        speed = push < 0.15 ? 0 : Math.min(1, push) // ignore tiny drift around the centre
+      }
       let dx = 0
       let dz = 0
 
-      if (forward || strafe) {
+      if (speed) {
         if (walkTarget) walkTo(null)
         const { yaw } = look.current
-        const step = (WALK_SPEED * delta) / Math.hypot(forward, strafe)
+        const step = (WALK_SPEED * delta * speed) / Math.hypot(forward, strafe)
         dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * step
         dz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * step
       } else if (walkTarget) {

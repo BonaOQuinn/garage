@@ -6,9 +6,11 @@ import ContactLinksA11y from './components/ui/ContactLinksA11y'
 import ControlsHint from './components/ui/ControlsHint'
 import EducationModal from './components/ui/EducationModal'
 import JarvisGuide from './components/ui/JarvisGuide'
+import Joystick from './components/ui/Joystick'
 import JarvisIntro from './components/ui/JarvisIntro'
 import QuickView from './components/ui/QuickView'
 import QuickViewButton from './components/ui/QuickViewButton'
+import RotatePrompt from './components/ui/RotatePrompt'
 import SuitHudModal from './components/ui/SuitHudModal'
 
 // The 3D engine is most of the download, so it loads behind the intro instead of before it.
@@ -48,7 +50,9 @@ export default function App() {
       <ContactLinksA11y />
       <JarvisGuide />
       <QuickViewButton />
+      <Joystick />
       <QuickView />
+      <RotatePrompt />
       <JarvisIntro />
       <CalibratingNotice />
     </main>

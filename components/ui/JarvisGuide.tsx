@@ -88,9 +88,9 @@ export default function JarvisGuide() {
   return (
     <aside
       aria-live="polite"
-      className={`absolute right-4 z-20 flex ${sidePanelOpen ? 'top-4 max-lg:top-auto max-lg:bottom-4' : 'top-4'} w-[min(22rem,calc(100%-2rem))] items-start gap-3 rounded-xl border border-cyan-400/50 bg-slate-950/80 p-3 font-mono text-cyan-50 shadow-[0_0_30px_rgba(34,211,238,0.2)] backdrop-blur-sm`}
+      className={`absolute right-4 z-20 flex ${sidePanelOpen ? 'top-4 max-lg:top-auto max-lg:bottom-4' : 'top-4'} w-[min(22rem,calc(100%-2rem))] pointer-coarse:w-[min(17rem,45%)] items-start gap-3 rounded-xl border border-cyan-400/50 bg-slate-950/80 p-3 font-mono text-cyan-50 shadow-[0_0_30px_rgba(34,211,238,0.2)] backdrop-blur-sm`}
     >
-      <JarvisHud speaking={speaking} beat={beat} className="w-16" />
+      <JarvisHud speaking={speaking} beat={beat} className="w-16 pointer-coarse:w-10" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
           <p className="text-[10px] tracking-[0.4em] text-cyan-300">F.R.I.D.A.Y.</p>
@@ -106,7 +106,7 @@ export default function JarvisGuide() {
         <AnimatePresence mode="wait">
           <motion.p
             key={shown}
-            className="mt-1 text-xs leading-relaxed"
+            className="mt-1 text-xs leading-relaxed pointer-coarse:text-[10px]"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
