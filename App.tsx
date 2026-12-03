@@ -9,9 +9,9 @@ import JarvisGuide from './components/ui/JarvisGuide'
 import Joystick from './components/ui/Joystick'
 import JarvisIntro from './components/ui/JarvisIntro'
 import QuickView from './components/ui/QuickView'
-import QuickViewButton from './components/ui/QuickViewButton'
 import RotatePrompt from './components/ui/RotatePrompt'
 import SuitHudModal from './components/ui/SuitHudModal'
+import TopBar from './components/ui/TopBar'
 
 // The 3D engine is most of the download, so it loads behind the intro instead of before it.
 const GarageScene = lazy(() => import('./components/canvas/GarageScene'))
@@ -49,7 +49,7 @@ export default function App() {
       <CarPartPanel />
       <ContactLinksA11y />
       <JarvisGuide />
-      <QuickViewButton />
+      <TopBar />
       <Joystick />
       <QuickView />
       <RotatePrompt />

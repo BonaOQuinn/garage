@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Short screens, such as a phone held sideways, and everything taller. */
+@custom-variant short (@media (max-height: 520px));
+@custom-variant tall (@media (min-height: 521px));
+
 html,
 body,
 #root {

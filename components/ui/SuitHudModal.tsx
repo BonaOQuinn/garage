@@ -37,7 +37,7 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="suit-company"
-      className="absolute inset-0 z-10 flex items-center justify-center p-4 font-mono text-cyan-50"
+      className="absolute inset-0 z-10 flex items-center justify-center p-4 font-mono text-cyan-50 short:p-2"
       style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(4,24,36,0.82) 20%, rgba(0,4,8,0.97) 100%)' }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { delay: BOOT_DELAY_S, duration: 0.5 } }}
@@ -47,19 +47,29 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
       <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(120,220,255,0.04)_0px,rgba(120,220,255,0.04)_1px,transparent_1px,transparent_4px)]" aria-hidden />
 
       <motion.section
-        className="relative flex max-h-[80vh] w-full max-w-xl flex-col border border-cyan-300/70 bg-[#041a26]/85 shadow-[0_0_50px_rgba(56,189,248,0.3)] backdrop-blur-sm [clip-path:polygon(24px_0,100%_0,100%_calc(100%-24px),calc(100%-24px)_100%,0_100%,0_24px)]"
+        className="relative flex max-h-[min(80vh,calc(100dvh-2rem))] w-full max-w-xl flex-col border short:max-h-[calc(100dvh-1rem)] border-cyan-300/70 bg-[#041a26]/85 shadow-[0_0_50px_rgba(56,189,248,0.3)] backdrop-blur-sm [clip-path:polygon(24px_0,100%_0,100%_calc(100%-24px),calc(100%-24px)_100%,0_100%,0_24px)]"
         initial={{ scaleY: 0.05 }}
         animate={{ scaleY: 1, transition: { delay: BOOT_DELAY_S + 0.1, duration: 0.35 } }}
       >
-        <header className="border-b border-cyan-400/40 p-5">
-          <p className="text-xs tracking-[0.4em] text-cyan-300">SUIT LOG // {job.dates.toUpperCase()}</p>
-          <h2 id="suit-company" className="mt-1 text-2xl">
+        {/* Always-visible way out, sized for a thumb. */}
+        <button
+          type="button"
+          autoFocus
+          onClick={onClose}
+          aria-label="Exit suit"
+          className="absolute top-2 right-2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-cyan-300/70 text-lg leading-none hover:bg-cyan-300 hover:text-black"
+        >
+          ✕
+        </button>
+        <header className="border-b border-cyan-400/40 p-5 pr-14 short:p-3 short:pr-12">
+          <p className="text-xs tracking-[0.4em] text-cyan-300 short:text-[10px]">SUIT LOG // {job.dates.toUpperCase()}</p>
+          <h2 id="suit-company" className="mt-1 text-2xl short:mt-0 short:text-lg">
             {job.company}
           </h2>
-          <p className="text-cyan-300">{job.title}</p>
+          <p className="text-cyan-300 short:text-sm">{job.title}</p>
         </header>
 
-        <div role="tablist" className="flex flex-wrap gap-2 px-5 pt-4">
+        <div role="tablist" className="flex flex-wrap gap-2 px-5 pt-4 short:px-3 short:pt-2">
           {TABS.map((name) => (
             <button
               key={name}
@@ -67,7 +77,7 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
               role="tab"
               aria-selected={tab === name}
               onClick={() => setTab(name)}
-              className={`cursor-pointer border px-4 py-1.5 text-sm uppercase transition ${
+              className={`cursor-pointer border px-4 py-1.5 text-sm uppercase transition short:px-3 short:py-1 short:text-xs ${
                 tab === name ? 'border-cyan-300 bg-cyan-300 text-black' : 'border-cyan-400/50 hover:bg-cyan-400/20'
               }`}
             >
@@ -76,7 +86,7 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
           ))}
         </div>
 
-        <div role="tabpanel" className="min-h-48 overflow-y-auto p-5 text-sm leading-relaxed">
+        <div role="tabpanel" className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain p-5 text-sm leading-relaxed tall:min-h-48 short:p-3 short:text-xs">
           {tab === 'Overview' && <p>{job.overview}</p>}
           {tab === 'My Role' && <Bullets items={job.role} />}
           {tab === 'Impact & Stack' && (
@@ -93,14 +103,13 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
           )}
         </div>
 
-        <footer className="flex items-center justify-between gap-4 border-t border-cyan-400/40 p-4">
+        <footer className="flex items-center justify-between gap-4 border-t border-cyan-400/40 p-4 short:hidden">
           <div className="rounded-sm bg-cyan-300/15 px-3 py-1 text-left">
             <p className="text-lg leading-none tracking-[0.3em] text-cyan-200/80">ONLINE</p>
             <p className="text-[10px] tracking-[0.3em] text-cyan-100">SYSTEM ONLINE</p>
           </div>
           <button
             type="button"
-            autoFocus
             onClick={onClose}
             className="cursor-pointer rounded-full border border-cyan-300 px-6 py-1.5 text-sm uppercase hover:bg-cyan-300 hover:text-black"
           >

@@ -29,7 +29,7 @@ export default function Joystick() {
   if (!visible) return null
   return (
     <div
-      className="absolute bottom-6 left-6 z-20 h-36 w-36 touch-none rounded-full border-2 border-cyan-300/50 bg-cyan-950/30 backdrop-blur-[2px] select-none"
+      className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-[max(1.5rem,env(safe-area-inset-left))] z-20 h-36 w-36 touch-none rounded-full border-2 border-cyan-300/50 bg-cyan-950/30 backdrop-blur-[2px] select-none"
       onPointerDown={(e) => {
         // Keep receiving this thumb's moves even if it slides off the stick.
         try {

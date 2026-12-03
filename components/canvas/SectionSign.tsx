@@ -24,6 +24,9 @@ export default function SectionSign({
     canvas.width = 1024
     canvas.height = 256
     const c = canvas.getContext('2d')!
+    // Dark glass behind the text, so it reads against anything behind it (the bright back window, say).
+    c.fillStyle = 'rgba(2, 14, 22, 0.82)'
+    c.fillRect(12, 12, 1000, 232)
     c.strokeStyle = '#67e8f9'
     c.lineWidth = 8
     c.strokeRect(12, 12, 1000, 232)
@@ -44,7 +47,7 @@ export default function SectionSign({
   return (
     <mesh position={position} rotation={rotation}>
       <planeGeometry args={[width, width / 4]} />
-      <meshBasicMaterial map={texture} transparent opacity={lit ? 1 : 0.85} toneMapped={false} depthWrite={false} />
+      <meshBasicMaterial map={texture} transparent opacity={lit ? 1 : 0.92} toneMapped={false} depthWrite={false} />
     </mesh>
   )
 }

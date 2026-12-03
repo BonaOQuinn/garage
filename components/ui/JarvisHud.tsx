@@ -166,7 +166,7 @@ export default function JarvisHud({ className, ...voice }: HudVoice & { classNam
   const dots = [-32, -23, -14, -4, 5, 13]
 
   return (
-    <div className={`relative aspect-square shrink-0 ${className ?? 'w-[min(60vh,90vw,540px)]'}`} aria-hidden>
+    <div className={`relative aspect-square shrink-0 ${className ?? 'w-[min(60dvh,90vw,540px)] short:w-[min(42dvh,40vw)]'}`} aria-hidden>
     <div
       ref={glow}
       className="absolute inset-[6%] rounded-full opacity-35 will-change-[opacity]"

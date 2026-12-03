@@ -85,7 +85,7 @@ export default function Workstation() {
       </ModelBoundary>
 
       {/* The sign gives way to the hologram while the desk is open. */}
-      {!open && <SectionSign title="ABOUT · CONTACT" subtitle="CONTROL DESK" position={[-0.15, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} lit={lit} />}
+      {!open && <SectionSign title="ABOUT · CONTACT" subtitle="CONTROL DESK" position={[-0.15, 2.35, 0]} rotation={[0, -Math.PI / 2, 0]} width={2.1} lit={lit} />}
       <DeskHologram />
       <mesh position={[-0.55, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.1, 1.45, 1]}>
         <ringGeometry args={[0.95, 1, 64]} />

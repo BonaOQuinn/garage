@@ -5,7 +5,7 @@ export default function ControlsHint() {
   if (!visible) return null
 
   return (
-    <p className="pointer-events-none absolute right-4 bottom-4 mx-auto hidden w-fit rounded-full md:block pointer-coarse:block pointer-coarse:max-w-[55%] pointer-fine:inset-x-4 bg-black/60 px-4 py-2 text-center font-mono text-xs text-cyan-100">
+    <p className="pointer-events-none absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto hidden w-fit rounded-full md:block pointer-coarse:block pointer-coarse:max-w-[55%] pointer-fine:inset-x-4 bg-black/60 px-4 py-2 text-center font-mono text-xs text-cyan-100">
       <span className="pointer-coarse:hidden">
         Arrow keys to move · Drag or two-finger swipe to look · Click the floor to walk · Click a frame, suit, car or the desk to view
       </span>

@@ -113,20 +113,20 @@ function IntroScreen() {
 
   return (
     <motion.div
-      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black px-6 text-center font-mono text-cyan-100"
+      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 short:gap-1 bg-black px-6 text-center font-mono text-cyan-100"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.8 }}
     >
       <HudBackdrop />
       <JarvisHud speaking={speaking} beat={beat} />
-      <h1 className="relative max-w-xl text-xl">{GREETING}</h1>
+      <h1 className="relative max-w-xl text-xl short:text-sm">{GREETING}</h1>
       <button
         type="button"
         onClick={() => {
           stop()
           setMode('EXPLORE')
         }}
-        className="relative cursor-pointer rounded-full border border-cyan-400 px-10 py-3 tracking-widest uppercase transition hover:bg-cyan-400 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+        className="relative cursor-pointer rounded-full border border-cyan-400 px-10 py-3 short:py-1 tracking-widest uppercase transition hover:bg-cyan-400 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
       >
         Yes
       </button>

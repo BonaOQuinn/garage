@@ -75,9 +75,9 @@ export default function CarPartPanel() {
           animate={{ opacity: 1, x: 0, transition: { delay: 0.9 } }}
           exit={{ opacity: 0, x: -30 }}
         >
-          <header className="border-b border-cyan-400/40 p-4">
+          <header className="border-b border-cyan-400/40 p-4 short:p-2">
             <p className="text-xs tracking-[0.4em] text-cyan-300">PROJECT // ENGINE BAY</p>
-            <h2 id="project-name" className="mt-1 text-xl">
+            <h2 id="project-name" className="mt-1 text-xl short:mt-0 short:text-base">
               {project.name}
             </h2>
             <p className="text-sm text-cyan-300">{project.tagline}</p>
@@ -101,7 +101,7 @@ export default function CarPartPanel() {
             ))}
           </div>
 
-          <div role="tabpanel" className="min-h-32 overflow-y-auto p-4 text-sm leading-relaxed">
+          <div role="tabpanel" className="min-h-0 touch-pan-y overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed tall:min-h-32 short:p-2 short:text-xs">
             {activePart && <PartContent project={project} part={activePart} />}
           </div>
 

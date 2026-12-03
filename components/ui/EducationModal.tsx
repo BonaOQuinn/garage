@@ -22,7 +22,7 @@ export default function EducationModal() {
           key={school.id}
           role="dialog"
           aria-labelledby="school-name"
-          className="absolute inset-x-4 bottom-4 z-10 mx-auto max-h-[45vh] max-w-xl overflow-y-auto rounded-xl border border-cyan-400/60 bg-slate-950/90 p-5 font-mono text-cyan-100"
+          className="absolute inset-x-4 bottom-4 z-10 mx-auto max-h-[45dvh] touch-pan-y overscroll-contain max-w-xl overflow-y-auto rounded-xl border border-cyan-400/60 bg-slate-950/90 p-5 font-mono text-cyan-100"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0, transition: { delay: 0.4 } }}
           exit={{ opacity: 0, y: 30 }}

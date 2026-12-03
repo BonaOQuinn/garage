@@ -192,7 +192,7 @@ export default function HudDecor() {
     <svg
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+      className="pointer-events-none absolute inset-0 hidden h-full w-full md:tall:block"
       aria-hidden
     >
       <HeadingArc />
