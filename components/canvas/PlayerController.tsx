@@ -8,7 +8,7 @@ import { FRAME_VIEW } from './EducationWall'
 import type { GarageZone } from '../../store/useGarageStore'
 import { joystick } from '../ui/touchInput'
 import { carViews } from './CarBay'
-import { clampToRoom, EYE_HEIGHT, isBlocked, WORKSTATION } from './room'
+import { clampToRoom, EYE_HEIGHT, isBlocked, pushOutOfObstacles, WORKSTATION } from './room'
 import { suitView } from './SuitBay'
 import { WORKSTATION_VIEW } from './Workstation'
 
@@ -137,6 +137,13 @@ export default function PlayerController() {
       position.z = MathUtils.damp(position.z, focus.z, 4, delta)
       height = focus.y
     } else {
+      // Closing a car can leave the camera inside its footprint, where every step would be
+      // refused; step back out first.
+      if (isBlocked(position.x, position.z)) {
+        const [x, z] = pushOutOfObstacles(position.x, position.z)
+        position.x = x
+        position.z = z
+      }
       const held = keys.current
       let forward = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'))
       let strafe = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'))

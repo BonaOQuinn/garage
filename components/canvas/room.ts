@@ -51,3 +51,20 @@ const obstacles = projects.flatMap((project, index) => {
 export function isBlocked(x: number, z: number) {
   return obstacles.some((o) => Math.abs(x - o.x) < o.hx && Math.abs(z - o.z) < o.hz)
 }
+
+/**
+ * Moves a point that ended up inside a car's or the desk's footprint (for example
+ * the camera spot for looking at an engine) to the nearest edge, so walking works
+ * again. Points outside every footprint come back unchanged.
+ */
+export function pushOutOfObstacles(x: number, z: number): [number, number] {
+  for (const o of obstacles) {
+    const overlapX = o.hx - Math.abs(x - o.x)
+    const overlapZ = o.hz - Math.abs(z - o.z)
+    if (overlapX <= 0 || overlapZ <= 0) continue
+    // Leave through whichever side is closest.
+    if (overlapX < overlapZ) x = o.x + Math.sign(x - o.x || 1) * (o.hx + 0.01)
+    else z = o.z + Math.sign(z - o.z || 1) * (o.hz + 0.01)
+  }
+  return clampToRoom(x, z)
+}
