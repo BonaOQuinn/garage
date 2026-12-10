@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGarageStore } from '../../store/useGarageStore'
 import JarvisHud, { HudBackdrop } from './JarvisHud'
+import { enterFullscreen } from './fullscreen'
+import { isTouchDevice } from './touchInput'
 import { jarvisUtterance, whenVoicesReady } from './voice'
 
 const GREETING = "Welcome to Bona's garage. Do you want to enter?"
@@ -124,6 +126,8 @@ function IntroScreen() {
         type="button"
         onClick={() => {
           stop()
+          // On phones and tablets that allow it, the same tap goes full screen.
+          if (isTouchDevice) void enterFullscreen()
           setMode('EXPLORE')
         }}
         className="relative cursor-pointer rounded-full border border-cyan-400 px-10 py-3 short:py-1 tracking-widest uppercase transition hover:bg-cyan-400 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"

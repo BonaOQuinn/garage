@@ -8,7 +8,7 @@ import { ROOM } from './room'
 import SectionSign from './SectionSign'
 import { useReflections } from './useReflections'
 
-const BAY = { width: 2.2, firstZ: -4, spacing: 2.8 }
+const BAY = { width: 2.2, firstZ: -3.6, spacing: 2.4 }
 const SUIT_X = -ROOM.width / 2 + 0.75
 const PLINTH_HEIGHT = 0.2
 const SUIT_HEIGHT = 2.1

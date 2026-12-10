@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isBusy, useGarageStore } from '../../store/useGarageStore'
+import { canGoFullscreen, enterFullscreen, isFullscreen } from './fullscreen'
 import { isTouchDevice } from './touchInput'
 
 /** True when opened from the Home Screen as an app, already without browser bars. */
@@ -8,62 +9,48 @@ const runningAsApp =
   (window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true)
 
-/** Browsers that let a page go full screen (Android, iPad). iPhone Safari does not. */
-const canGoFullscreen = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen && document.fullscreenEnabled
-
 function FullscreenButton() {
-  const [full, setFull] = useState(false)
+  const [full, setFull] = useState(isFullscreen)
   const [showTip, setShowTip] = useState(false)
 
   useEffect(() => {
-    const update = () => setFull(!!document.fullscreenElement)
+    const update = () => setFull(isFullscreen())
     document.addEventListener('fullscreenchange', update)
-    return () => document.removeEventListener('fullscreenchange', update)
+    document.addEventListener('webkitfullscreenchange', update)
+    return () => {
+      document.removeEventListener('fullscreenchange', update)
+      document.removeEventListener('webkitfullscreenchange', update)
+    }
   }, [])
 
-  if (!isTouchDevice || runningAsApp || full) return null
+  // The iPhone tip hides itself after a few seconds.
+  useEffect(() => {
+    if (!showTip) return
+    const timer = setTimeout(() => setShowTip(false), 7000)
+    return () => clearTimeout(timer)
+  }, [showTip])
 
-  const goFull = async () => {
-    if (!canGoFullscreen) return setShowTip(true)
-    try {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-      // Where supported, keep the phone sideways while in full screen.
-      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')
-    } catch {
-      // Full screen or the orientation lock was refused; the page works either way.
-    }
-  }
+  if (!isTouchDevice || runningAsApp || full) return null
 
   return (
     <>
       <button
         type="button"
-        onClick={goFull}
+        onClick={() => (canGoFullscreen ? enterFullscreen() : setShowTip(true))}
         className="cursor-pointer rounded-full border border-cyan-400/60 bg-slate-950/80 px-4 py-1.5 font-mono text-xs text-cyan-100 uppercase hover:bg-cyan-400 hover:text-black"
       >
         ⛶ Full screen
       </button>
+      {/* iPhone Safari only lets videos go full screen, so point at the one route it allows. */}
       {showTip && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 font-mono text-cyan-50" role="dialog" aria-labelledby="fullscreen-title">
-          <div className="max-w-md rounded-xl border border-cyan-400/60 bg-[#041a26] p-5 text-sm leading-relaxed">
-            <h2 id="fullscreen-title" className="text-xs tracking-[0.4em] text-cyan-300">
-              FULL SCREEN ON IPHONE
-            </h2>
-            <ol className="mt-3 list-decimal space-y-1 pl-5">
-              <li>Tap the Share button, then Add to Home Screen.</li>
-              <li>Open Bona&apos;s Garage from your Home Screen. It runs full screen, with no Safari bars.</li>
-            </ol>
-            <p className="mt-3 text-cyan-300/80">Quicker: tap the page menu next to the address bar and choose Hide Toolbar.</p>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setShowTip(false)}
-              className="mt-4 cursor-pointer rounded-full border border-cyan-300 px-5 py-1 text-xs uppercase hover:bg-cyan-300 hover:text-black"
-            >
-              Got it
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowTip(false)}
+          className="fixed top-[max(3.75rem,calc(env(safe-area-inset-top)+2.75rem))] left-1/2 z-50 -translate-x-1/2 cursor-pointer rounded-full border border-cyan-300 bg-[#041a26]/95 px-4 py-2 font-mono text-xs whitespace-nowrap text-cyan-50 shadow-[0_0_20px_rgba(34,211,238,0.35)]"
+          role="status"
+        >
+          Tap Share <span aria-hidden>⬆︎</span>, then <b>Add to Home Screen</b> for full screen
+        </button>
       )}
     </>
   )

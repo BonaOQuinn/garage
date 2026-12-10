@@ -127,6 +127,15 @@ export default function QuickView() {
                     <Bullets items={[...job.role, ...job.impact]} />
                   </div>
                   <Tags items={job.stack} />
+                  {job.links && (
+                    <p className="mt-3 flex flex-wrap gap-3">
+                      {job.links.map((link) => (
+                        <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline hover:text-white">
+                          {link.label} ↗
+                        </a>
+                      ))}
+                    </p>
+                  )}
                 </Card>
               ))}
             </Section>

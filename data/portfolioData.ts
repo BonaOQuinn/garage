@@ -44,12 +44,38 @@ export interface Experience {
   role: string[]
   impact: string[]
   stack: string[]
+  /** Optional links shown under Impact & Stack, such as a repo or a paper. */
+  links?: { label: string; url: string }[]
   /** Suit model under public/models/ and the extra turn (radians) that makes it face the room. */
   suit: { model: string; turn: number }
 }
 
 /** Newest first: suits hang along the left wall in this order, starting nearest the elevator. */
 export const experience: Experience[] = [
+  {
+    id: 'research',
+    company: 'Neural Network Research',
+    title: 'Undergraduate Researcher, with Salemeh Sakeh',
+    dates: 'Oct 2026 - Dec 2026',
+    overview:
+      "Team research into whether adversarial images can manipulate what vision-language models say. We crafted attacks against the CLIP image encoder and tested them on LLaVA-1.5 and Qwen2.5-VL, comparing our results with Paredes La Torre's 2026 study, \"Adversarial attacks against Modern Vision-Language Models\".",
+    role: [
+      'Ran patch, pooled and spectral attacks on LLaVA and Qwen models to see whether their outputs could be manipulated.',
+      'Built the CLIP embedding-disruption attack and its spectral variant, differentiable CLIP surrogate encoders, attack loss functions for Qwen2.5-VL and a differentiable preprocessing wrapper, across 7 merged pull requests.',
+      'Wrote the transfer evaluation that scores clean and attacked images on both models, with a random-noise control at the same pixel budget.',
+    ],
+    impact: [
+      'Spectral attack: 37.8% attack success on LLaVA-1.5, which shares the CLIP encoder, against 14.4% on Qwen2.5-VL (200 VQA v2 images, eps 8/255).',
+      'Equal-budget random noise managed only 3.7% and 2.2%, so the damage comes from the attack, not the noise.',
+      'Matches the pattern in Paredes La Torre (2026): LLaVA is far more vulnerable than Qwen2.5-VL.',
+    ],
+    stack: ['Python', 'PyTorch', 'CLIP ViT-L/14', 'LLaVA-1.5', 'Qwen2.5-VL', 'Hugging Face', 'VQA v2', 'GPU (JupyterHub)'],
+    links: [
+      { label: 'GitHub repo', url: 'https://github.com/andreimagn0/adversarial-attacks-for-vision-language-models' },
+      { label: 'Related paper (arXiv)', url: 'https://arxiv.org/abs/2603.16960' },
+    ],
+    suit: { model: 'iron_man_nano_tech', turn: 0 },
+  },
   {
     id: 'cohyric',
     company: 'Cohyric',
@@ -240,6 +266,7 @@ export const credits: { title: string; author: string; license: string; url: str
   { title: 'Guitar Rock Electric (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-rock-electric-tlou-part-ii-51c73bdc4ec4429e9644bbfbd68c3412' },
   { title: 'Guitar Jazz Electric (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-jazz-electric-tlou-part-ii-905642bf563c481eb33e44f798128054' },
   { title: 'Guitar Nylon Stringed (TLOU Part II)', author: 'o_s_a', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/guitar-nylon-stringed-tlou-part-ii-4d9264ddb2584405b26c3e1d03926f6c' },
+  { title: '500 likes special Iron Man nano tech', author: '#3D $Resource$', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/500-likes-special-iron-man-nano-tech-5160141d6eaf41cd83ee692b65df20f6' },
   { title: '6 cylinder turbo-engine', author: 'La_Grekula', license: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/6-cylinder-turbo-engine-53d65ac13e474b4b97d93e7f64635c9f' },
 ]
 

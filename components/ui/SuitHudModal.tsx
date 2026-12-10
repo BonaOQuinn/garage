@@ -99,6 +99,21 @@ function Hud({ job, onClose }: { job: Experience; onClose: () => void }) {
                   </li>
                 ))}
               </ul>
+              {job.links && (
+                <p className="mt-4 flex flex-wrap gap-3">
+                  {job.links.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-cyan-300 px-4 py-1 text-xs uppercase hover:bg-cyan-300 hover:text-black"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </p>
+              )}
             </>
           )}
         </div>
