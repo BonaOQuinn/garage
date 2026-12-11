@@ -15,6 +15,8 @@ import {
 } from 'three'
 import { about, contact, quote, resume } from '../../data/portfolioData'
 import { useGarageStore } from '../../store/useGarageStore'
+import { faceAt } from '../ui/deskFaces'
+import { isTouchDevice } from '../ui/touchInput'
 
 /** Where the cube floats, in the desk's own layout (screens facing -x), and its edge length in metres. */
 export const HOLOGRAM = { x: 0.05, y: 2.65, size: 1.5 }
@@ -26,9 +28,6 @@ const QUARTER = Math.PI / 2
 const PHOTO_SECONDS = 2
 const FADE_SECONDS = 0.4
 
-/** The cube's sides, in the order turning right reaches them. */
-const FACES = ['About', 'Resume', 'Contact', 'Quote'] as const
-const faceAt = (index: number) => FACES[((index % 4) + 4) % 4]
 
 function downloadPdf(url: string) {
   const link = document.createElement('a')
@@ -377,13 +376,14 @@ export default function DeskHologram() {
   const unfold = useRef<Group>(null)
   const openedAt = useRef(0)
   const drag = useRef<{ x: number; rotation: number } | null>(null)
-  const [face, setFace] = useState(0)
+  // Shared with the phone panel, which shows the same side as readable text.
+  const face = useGarageStore((s) => s.deskFace)
+  const setFace = useGarageStore((s) => s.setDeskFace)
   const edges = useMemo(() => new EdgesGeometry(new BoxGeometry(HOLOGRAM.size, HOLOGRAM.size, HOLOGRAM.size)), [])
 
   useEffect(() => {
     if (!open) {
       openedAt.current = 0
-      setFace(0)
       return
     }
     const keys = (e: KeyboardEvent) => {
@@ -438,13 +438,15 @@ export default function DeskHologram() {
             <lineBasicMaterial color={CYAN} toneMapped={false} transparent opacity={0.6} />
           </lineSegments>
         </group>
-        {/* Controls stay facing the visitor while the cube turns above them. */}
+        {/* Controls stay facing the visitor while the cube turns above them. Phones use the panel's own buttons. */}
+        {!isTouchDevice && (
         <group position={[0, controlsY, HALF]}>
           <HoloRow x={-0.5} y={0} width={0.24} height={0.16} label="◀" onPress={() => setFace((f) => f - 1)} />
           <HoloRow x={0} y={0} width={0.6} height={0.16} label={`Next: ${faceAt(face + 1)}`} onPress={() => setFace((f) => f + 1)} />
           <HoloRow x={0.5} y={0} width={0.24} height={0.16} label="▶" onPress={() => setFace((f) => f + 1)} />
           <HoloRow x={0} y={-0.21} width={0.42} height={0.14} label="Log off" onPress={() => viewContact(false)} />
         </group>
+        )}
       </group>
     </group>
   )

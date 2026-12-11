@@ -28,12 +28,23 @@ function SuitModel({ suit, envMap }: { suit: Experience['suit']; envMap: Texture
 
   const { scene, scale, offset } = useMemo(() => {
     const scene = source.clone(true)
+    // Some downloads carry fully transparent leftover parts (the nano-tech suit has three).
+    // They are invisible but would count toward the size and centre, shrinking the suit
+    // and pushing it off its plinth, so drop them.
+    const hidden: Mesh[] = []
     scene.traverse((child) => {
-      if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-        child.material = child.material.clone()
+      if (!(child instanceof Mesh)) return
+      const material = child.material
+      if (material.transparent && material.opacity === 0) {
+        hidden.push(child)
+        return
+      }
+      if (material instanceof MeshStandardMaterial) {
+        child.material = material.clone()
         child.material.envMap = envMap
       }
     })
+    hidden.forEach((mesh) => mesh.removeFromParent())
     // Downloads come in any size: stand every suit on its plinth at the same height.
     const box = new Box3().setFromObject(scene, true)
     const size = box.getSize(new Vector3())

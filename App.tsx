@@ -3,6 +3,7 @@ import { useGarageStore } from './store/useGarageStore'
 import CalibratingNotice from './components/ui/CalibratingNotice'
 import CarPartPanel from './components/ui/CarPartPanel'
 import ContactLinksA11y from './components/ui/ContactLinksA11y'
+import DeskPanelMobile from './components/ui/DeskPanelMobile'
 import ControlsHint from './components/ui/ControlsHint'
 import EducationModal from './components/ui/EducationModal'
 import JarvisGuide from './components/ui/JarvisGuide'
@@ -48,6 +49,7 @@ export default function App() {
       <SuitHudModal />
       <CarPartPanel />
       <ContactLinksA11y />
+      <DeskPanelMobile />
       <JarvisGuide />
       <TopBar />
       <Joystick />

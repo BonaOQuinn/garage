@@ -20,6 +20,8 @@ interface GarageState {
   zone: GarageZone
   /** True while the contact workstation is open. */
   contactOpen: boolean
+  /** How many quarter turns the desk cube has made; the side shown is this modulo 4. */
+  deskFace: number
   /** True while the plain 2D overview is open. */
   quickView: boolean
   /** Share of the garage's 3D files downloaded, from 0 to 1. */
@@ -37,6 +39,7 @@ interface GarageState {
   viewCar: (id: string | null) => void
   setZone: (zone: GarageZone) => void
   viewContact: (open: boolean) => void
+  setDeskFace: (face: number | ((face: number) => number)) => void
   setQuickView: (open: boolean) => void
   setLoadProgress: (progress: number) => void
   setWarmProgress: (progress: number) => void
@@ -54,6 +57,7 @@ export const useGarageStore = create<GarageState>()((set) => ({
   activePart: null,
   zone: 'entrance',
   contactOpen: false,
+  deskFace: 0,
   quickView: false,
   loadProgress: 0,
   warmProgress: 0,
@@ -66,7 +70,8 @@ export const useGarageStore = create<GarageState>()((set) => ({
     set({ activeCar, activePart: activeCar ? 'block' : null, mode: activeCar ? 'CAR_INSPECT' : 'EXPLORE', walkTarget: null }),
   viewPart: (activePart) => set({ activePart }),
   setZone: (zone) => set({ zone }),
-  viewContact: (contactOpen) => set({ contactOpen, walkTarget: null }),
+  viewContact: (contactOpen) => set({ contactOpen, walkTarget: null, deskFace: 0 }),
+  setDeskFace: (face) => set((s) => ({ deskFace: typeof face === 'function' ? face(s.deskFace) : face })),
   setQuickView: (quickView) => set({ quickView }),
   setLoadProgress: (loadProgress) => set({ loadProgress }),
   setWarmProgress: (warmProgress) => set({ warmProgress }),
